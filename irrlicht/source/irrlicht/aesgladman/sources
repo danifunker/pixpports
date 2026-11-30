@@ -1,0 +1,20 @@
+#
+# irraes.lib: a library Irrlicht 1.8.5 carries in its tree, compiled for the port (pixpports).
+#
+
+TARGETNAME=irraes
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+USE_MSVCRT=1
+INCLUDES=..\..\..\include
+MSC_WARNING_LEVEL=/W1
+SOURCES=\
+    aescrypt.cpp \
+    aeskey.cpp \
+    aestab.cpp \
+    fileenc.cpp \
+    hmac.cpp \
+    prng.cpp \
+    pwd2key.cpp \
+    sha1.cpp \
+    sha2.cpp 

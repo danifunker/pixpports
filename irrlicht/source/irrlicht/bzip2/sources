@@ -1,0 +1,18 @@
+#
+# irrbz2.lib: a library Irrlicht 1.8.5 carries in its tree, compiled for the port (pixpports).
+#
+
+TARGETNAME=irrbz2
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+USE_MSVCRT=1
+C_DEFINES=$(C_DEFINES) -DBZ_NO_STDIO
+MSC_WARNING_LEVEL=/W1
+SOURCES=\
+    blocksort.c \
+    huffman.c \
+    crctable.c \
+    randtable.c \
+    bzcompress.c \
+    decompress.c \
+    bzlib.c 

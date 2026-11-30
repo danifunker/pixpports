@@ -1,0 +1,47 @@
+# pixpports
+
+Programs and libraries ported to **PiXPSP1** (Windows XP SP1 for 32-bit ARM on the Raspberry Pi), built
+with its tool chain: Microsoft C for ARM against the headers and libraries of its Windows XP tree.
+
+## What is here
+
+| Directory | What | Licence | State |
+|---|---|---|---|
+| `irrlicht/` | The Irrlicht engine 1.8.5 as a static library (`irrlicht.lib`), with the libraries it carries (zlib, libpng, jpeglib, bzip2, lzma, aesGladman). Drivers: Direct3D 8, OpenGL, and its two software renderers. | zlib (and those of the libraries, in their directories) | compiles and links whole |
+| `irrtest/` | A test with no media: a textured, lit, spinning cube and a sphere through it, by the driver named on the command line; prints the frames per second. | zlib | see "Runs" |
+| `sdl12/` | SDL 1.2.15 as a static library (`sdl.lib`, with `sdlmain.lib`): video through DirectDraw and GDI, sound through DirectSound and the wave device. With it `sdl12/mixer` (SDL_mixer 1.2.12: WAVE, AIFF, VOC, MIDI through the MIDI device of Windows) and `sdl12/net` (SDL_net 1.2.8). | LGPL 2.1 (SDL), zlib (SDL_mixer, SDL_net) | compiles and links whole |
+| `chocdoom/` | Chocolate Doom 2.3.0: `chocolate-doom.exe`. Needs an IWAD: Freedoom (BSD licence, freedoom.github.io) or the Doom of id Software. | GPL 2 or later | compiles and links whole |
+
+## Building
+
+A build tree of PiXPSP1 is needed (its `build/make-xplib.sh` does the work):
+
+    ./build.sh                      # every component of components.lst
+    ./build.sh irrtest              # one
+    PIXP_BUILD=/path/to/work/RASPI ./build.sh
+
+`build.sh` copies this repository into the build tree as `ported/pixpports` and builds each component (a
+directory with a `sources` file, as in the XP tree). Images land in the build tree's `obj/xp/image`.
+
+Rules the build tool sets: directory names are lower case (Irrlicht's `source/Irrlicht` and `aesGladman` are
+renamed), and `project.mk` stands at the root.
+
+## Changes to the sources of others
+
+Each is marked `pixpports` in the file.
+
+| File | Change | Why |
+|---|---|---|
+| `irrlicht/include/irrXML.h` | the `xmlChar(wchar_t)` constructor only where `wchar_t` is a type of its own | the XP build has `wchar_t` as `unsigned short`: it was the `unsigned short` constructor twice |
+| `irrlicht/include/irrTypes.h` | `swprintf_s`/`sprintf_s` only with a run-time that has them (`__STDC_SECURE_LIB__`) | msvcrt.dll of XP has no `_s` functions |
+| `irrlicht/source/irrlicht/os.cpp` | `_byteswap_*` and `_localtime_s` likewise | the same |
+| `irrlicht/source/irrlicht/sources` (new) | Direct3D 8 on, Direct3D 9 off, the joystick through winmm, not DirectInput; OpenGL off | the port has d3d8.dll and no d3d9.dll; its opengl32.dll does not link whole yet |
+| `sdl12/src/video/windx5/SDL_dx5events.c` | `event >= WAIT_OBJECT_0` taken out of a condition | always true (WAIT_OBJECT_0 is 0), an error in the XP build (C4296) |
+| `sdl12/mixer/music.c` | `strtok` where the run-time has no `strtok_s` | msvcrt.dll of XP |
+| `chocdoom/sources` (new) | `vsnprintf`, `mkdir`, `putenv`, `strdup`, `stricmp`, `strnicmp` defined to the underscore names | msvcrt.lib of the XP build has those alone |
+
+D3DX 8, which Irrlicht's Direct3D 8 driver calls for mipmaps and shader assembly, is PiXPSP1's own
+(`ported/multimedia/directx/dxg/d3dx8`): `D3DXFilterTexture` is written, `D3DXAssembleShader` returns
+E_NOTIMPL (no shader materials).
+
+## Runs

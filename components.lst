@@ -1,0 +1,14 @@
+# the components, in the order they are built (a library before what links it)
+irrlicht/source/irrlicht/zlib
+irrlicht/source/irrlicht/jpeglib
+irrlicht/source/irrlicht/libpng
+irrlicht/source/irrlicht/bzip2
+irrlicht/source/irrlicht/lzma
+irrlicht/source/irrlicht/aesgladman
+irrlicht/source/irrlicht
+irrtest
+sdl12
+sdl12/main
+sdl12/mixer
+sdl12/net
+chocdoom

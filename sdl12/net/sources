@@ -1,0 +1,15 @@
+#
+# sdlnet.lib: SDL_net 1.2.8 (zlib licence) as a static library, over Winsock.
+#
+
+TARGETNAME=sdlnet
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+USE_MSVCRT=1
+MSC_WARNING_LEVEL=/W1
+C_DEFINES=$(C_DEFINES) -DWIN32 -D_WINDOWS -D_CRT_SECURE_NO_WARNINGS
+INCLUDES=..\include
+SOURCES=SDLnet.c \
+    SDLnetTCP.c \
+    SDLnetUDP.c \
+    SDLnetselect.c

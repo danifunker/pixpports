@@ -1,0 +1,29 @@
+#
+# irrtest.exe: a first test of Irrlicht on the port, with no media: a textured, lit, spinning cube and a
+# sphere in front of a sky colour, drawn for some seconds by the driver named on the command line, and the
+# frames per second it reached.   irrtest [d3d8|software|burnings] [seconds]
+#
+
+TARGETNAME=irrtest
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=console
+UMENTRY=main
+USE_MSVCRT=1
+MSC_WARNING_LEVEL=/W1
+C_DEFINES=$(C_DEFINES) -D_IRR_STATIC_LIB_ -DWIN32
+INCLUDES=..\irrlicht\include
+TARGETLIBS=..\irrlicht\source\irrlicht\$(O)\irrlicht.lib \
+           ..\irrlicht\source\irrlicht\zlib\$(O)\irrzlib.lib \
+           ..\irrlicht\source\irrlicht\jpeglib\$(O)\irrjpeg.lib \
+           ..\irrlicht\source\irrlicht\libpng\$(O)\irrpng.lib \
+           ..\irrlicht\source\irrlicht\bzip2\$(O)\irrbz2.lib \
+           ..\irrlicht\source\irrlicht\lzma\$(O)\irrlzma.lib \
+           ..\irrlicht\source\irrlicht\aesgladman\$(O)\irraes.lib \
+           $(SDK_LIB_PATH)\user32.lib \
+           $(SDK_LIB_PATH)\gdi32.lib \
+           $(SDK_LIB_PATH)\advapi32.lib \
+           $(SDK_LIB_PATH)\winmm.lib \
+           $(SDK_LIB_PATH)\d3d8.lib \
+           $(SDK_LIB_PATH)\d3dx8.lib
+SOURCES=irrtest.cpp

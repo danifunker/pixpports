@@ -1,0 +1,11 @@
+#
+# irrlzma.lib: a library Irrlicht 1.8.5 carries in its tree, compiled for the port (pixpports).
+#
+
+TARGETNAME=irrlzma
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+USE_MSVCRT=1
+MSC_WARNING_LEVEL=/W1
+SOURCES=\
+    LzmaDec.c 

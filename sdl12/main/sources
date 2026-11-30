@@ -1,0 +1,13 @@
+#
+# sdlmain.lib: the WinMain of SDL 1.2 (src\main\win32\SDL_win32_main.c, a copy: the build takes a source
+# from its own directory), which calls the main of the program, renamed SDL_main by SDL_main.h.
+#
+
+TARGETNAME=sdlmain
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+USE_MSVCRT=1
+MSC_WARNING_LEVEL=/W1
+C_DEFINES=$(C_DEFINES) -DWIN32 -D_WINDOWS -D_CRT_SECURE_NO_WARNINGS
+INCLUDES=..\include
+SOURCES=SDL_win32_main.c

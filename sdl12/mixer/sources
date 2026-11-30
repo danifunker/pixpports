@@ -1,0 +1,23 @@
+#
+# sdlmixer.lib: SDL_mixer 1.2.12 (zlib licence) as a static library: WAVE, AIFF and VOC samples, WAVE music
+# and MIDI music through the MIDI device of Windows (native_midi). No MOD, Ogg, MP3, FLAC or software
+# synthesizer: their libraries are not ported.
+#
+
+TARGETNAME=sdlmixer
+TARGETPATH=obj
+TARGETTYPE=LIBRARY
+USE_MSVCRT=1
+MSC_WARNING_LEVEL=/W1
+C_DEFINES=$(C_DEFINES) -DWIN32 -D_WINDOWS -DWAV_MUSIC -DMID_MUSIC -DUSE_NATIVE_MIDI -D_CRT_SECURE_NO_WARNINGS
+INCLUDES=..\include;native_midi
+SOURCES=effect_position.c \
+    effect_stereoreverse.c \
+    effects_internal.c \
+    load_aiff.c \
+    load_voc.c \
+    mixer.c \
+    music.c \
+    wavestream.c \
+    native_midi\native_midi_common.c \
+    native_midi\native_midi_win32.c
