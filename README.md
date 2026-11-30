@@ -11,6 +11,7 @@ with its tool chain: Microsoft C for ARM against the headers and libraries of it
 | `irrtest/` | A test with no media: a textured, lit, spinning cube and a sphere through it, by the driver named on the command line; prints the frames per second. | zlib | see "Runs" |
 | `sdl12/` | SDL 1.2.15 as a static library (`sdl.lib`, with `sdlmain.lib`): video through DirectDraw and GDI, sound through DirectSound and the wave device. With it `sdl12/mixer` (SDL_mixer 1.2.12: WAVE, AIFF, VOC, MIDI through the MIDI device of Windows) and `sdl12/net` (SDL_net 1.2.8). | LGPL 2.1 (SDL), zlib (SDL_mixer, SDL_net) | compiles and links whole |
 | `chocdoom/` | Chocolate Doom 2.3.0: `chocolate-doom.exe`. Needs an IWAD: Freedoom (BSD licence, freedoom.github.io) or the Doom of id Software. | GPL 2 or later | compiles and links whole |
+| `sdlquake/` | SDL Quake 1.0.9: `sdlquake.exe`, the WinQuake of id Software's source release over SDL, software renderer in C. Single player only here (the no-network module). Needs `id1\pak0.pak`. | GPL 2 | compiles and links whole |
 
 ## Building
 
@@ -39,6 +40,8 @@ Each is marked `pixpports` in the file.
 | `sdl12/src/video/windx5/SDL_dx5events.c` | `event >= WAIT_OBJECT_0` taken out of a condition | always true (WAIT_OBJECT_0 is 0), an error in the XP build (C4296) |
 | `sdl12/mixer/music.c` | `strtok` where the run-time has no `strtok_s` | msvcrt.dll of XP |
 | `chocdoom/sources` (new) | `vsnprintf`, `mkdir`, `putenv`, `strdup`, `stricmp`, `strnicmp` defined to the underscore names | msvcrt.lib of the XP build has those alone |
+| `sdlquake/*.c, *.h` | `_WIN32` renamed `QUAKE_WIN32_BACKEND` (never defined) in the game's files | those blocks are WinQuake's own DirectDraw, DirectSound and MGL back end; the SDL one is used |
+| `sdlquake/sys_sdl.c`, `console.c`, `chase.c` | the headers of Microsoft C in place of unistd.h and sys/time.h; the routine that makes code writable left empty; a missing declaration | Unix-only lines of the SDL port |
 
 D3DX 8, which Irrlicht's Direct3D 8 driver calls for mipmaps and shader assembly, is PiXPSP1's own
 (`ported/multimedia/directx/dxg/d3dx8`): `D3DXFilterTexture` is written, `D3DXAssembleShader` returns

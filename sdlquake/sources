@@ -1,0 +1,98 @@
+#
+# sdlquake.exe: SDL Quake 1.0.9 (GPL 2), the WinQuake of id Software's source release over SDL 1.2: the
+# software renderer in C (no assembler: id386 is 0 on ARM), sound and video through SDL, the network through
+# Winsock. Needs the game data in id1\ beside it: pak0.pak of the shareware Quake, or a free replacement.
+#
+
+TARGETNAME=sdlquake
+TARGETPATH=obj
+TARGETTYPE=PROGRAM
+UMTYPE=windows
+UMENTRY=winmain
+USE_MSVCRT=1
+MSC_WARNING_LEVEL=/W1
+C_DEFINES=$(C_DEFINES) -DWIN32 -D_WINDOWS -DSDL -D_CRT_SECURE_NO_WARNINGS -D_CRT_NONSTDC_NO_WARNINGS \
+    -Dstricmp=_stricmp -Dstrnicmp=_strnicmp -Dstrdup=_strdup -Dopen=_open -Dclose=_close -Dwrite=_write -Dread=_read -Dunlink=_unlink -Dmkdir=_mkdir
+INCLUDES=..\sdl12\include
+TARGETLIBS=..\sdl12\$(O)\sdl.lib \
+           ..\sdl12\main\$(O)\sdlmain.lib \
+           $(SDK_LIB_PATH)\user32.lib \
+           $(SDK_LIB_PATH)\gdi32.lib \
+           $(SDK_LIB_PATH)\advapi32.lib \
+           $(SDK_LIB_PATH)\winmm.lib \
+           $(SDK_LIB_PATH)\wsock32.lib \
+           $(SDK_LIB_PATH)\ddraw.lib \
+           $(SDK_LIB_PATH)\dsound.lib \
+           $(SDK_LIB_PATH)\dinput.lib \
+           $(SDK_LIB_PATH)\dxguid.lib
+SOURCES=\
+    cd_sdl.c \
+    chase.c \
+    cl_demo.c \
+    cl_input.c \
+    cl_main.c \
+    cl_parse.c \
+    cl_tent.c \
+    cmd.c \
+    common.c \
+    console.c \
+    crc.c \
+    cvar.c \
+    d_edge.c \
+    d_fill.c \
+    d_init.c \
+    d_modech.c \
+    d_part.c \
+    d_polyse.c \
+    d_scan.c \
+    d_sky.c \
+    d_sprite.c \
+    d_surf.c \
+    d_zpoint.c \
+    draw.c \
+    host.c \
+    host_cmd.c \
+    keys.c \
+    mathlib.c \
+    menu.c \
+    model.c \
+    net_none.c \
+    net_loop.c \
+    net_main.c \
+    net_vcr.c \
+    net_wso.c \
+    pr_cmds.c \
+    pr_edict.c \
+    pr_exec.c \
+    r_aclip.c \
+    r_alias.c \
+    r_bsp.c \
+    r_draw.c \
+    r_edge.c \
+    r_efrag.c \
+    r_light.c \
+    r_main.c \
+    r_misc.c \
+    r_part.c \
+    r_sky.c \
+    r_sprite.c \
+    r_surf.c \
+    r_vars.c \
+    sbar.c \
+    screen.c \
+    snd_dma.c \
+    snd_mem.c \
+    snd_mix.c \
+    snd_sdl.c \
+    sv_main.c \
+    sv_move.c \
+    sv_phys.c \
+    sv_user.c \
+    sys_sdl.c \
+    vid_sdl.c \
+    view.c \
+    wad.c \
+    world.c \
+    zone.c \
+    d_vars.c \
+    nonintel.c 

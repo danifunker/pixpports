@@ -228,6 +228,12 @@ bool CD3D8Driver::initDriver(HWND hwnd, bool pureSoftware)
 	#ifndef _IRR_D3D_NO_SHADER_DEBUGGING
 	devtype = D3DDEVTYPE_REF;
 	#endif
+	// pixpports: where the display has no hardware device (the port has none yet), the reference rasterizer
+	{
+		D3DCAPS8 halCaps;
+		if (devtype == D3DDEVTYPE_HAL && FAILED(pID3D->GetDeviceCaps(Params.DisplayAdapter, D3DDEVTYPE_HAL, &halCaps)))
+			devtype = D3DDEVTYPE_REF;
+	}
 
 	// enable anti alias if possible and whished
 	if (Params.AntiAlias > 0)
