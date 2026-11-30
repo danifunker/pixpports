@@ -7,7 +7,7 @@ with its tool chain: Microsoft C for ARM against the headers and libraries of it
 
 | Directory | What | Licence | State |
 |---|---|---|---|
-| `irrlicht/` | The Irrlicht engine 1.8.5 as a static library (`irrlicht.lib`), with the libraries it carries (zlib, libpng, jpeglib, bzip2, lzma, aesGladman). Drivers: Direct3D 8, OpenGL, and its two software renderers. | zlib (and those of the libraries, in their directories) | compiles and links whole |
+| `irrlicht/` | The Irrlicht engine 1.8.5 as a static library (`irrlicht.lib`), with the libraries it carries (zlib, libpng, jpeglib, bzip2, lzma, aesGladman). Drivers: Direct3D 8, OpenGL, and its two software renderers (`irrtest` in the emulator: Burning's Video and OpenGL draw the test; Direct3D 8 on the reference device ends early, not looked at). | zlib (and those of the libraries, in their directories) | compiles and links whole |
 | `irrtest/` | A test with no media: a textured, lit, spinning cube and a sphere through it, by the driver named on the command line; prints the frames per second. | zlib | see "Runs" |
 | `sdl12/` | SDL 1.2.15 as a static library (`sdl.lib`, with `sdlmain.lib`): video through DirectDraw and GDI, sound through DirectSound and the wave device. With it `sdl12/mixer` (SDL_mixer 1.2.12: WAVE, AIFF, VOC, MIDI through the MIDI device of Windows) and `sdl12/net` (SDL_net 1.2.8). | LGPL 2.1 (SDL), zlib (SDL_mixer, SDL_net) | compiles and links whole |
 | `chocdoom/` | Chocolate Doom 2.3.0: `chocolate-doom.exe`. Needs an IWAD: Freedoom (BSD licence, freedoom.github.io) or the Doom of id Software. | GPL 2 or later | compiles and links whole |
@@ -36,7 +36,7 @@ Each is marked `pixpports` in the file.
 | `irrlicht/include/irrXML.h` | the `xmlChar(wchar_t)` constructor only where `wchar_t` is a type of its own | the XP build has `wchar_t` as `unsigned short`: it was the `unsigned short` constructor twice |
 | `irrlicht/include/irrTypes.h` | `swprintf_s`/`sprintf_s` only with a run-time that has them (`__STDC_SECURE_LIB__`) | msvcrt.dll of XP has no `_s` functions |
 | `irrlicht/source/irrlicht/os.cpp` | `_byteswap_*` and `_localtime_s` likewise | the same |
-| `irrlicht/source/irrlicht/sources` (new) | Direct3D 8 on, Direct3D 9 off, the joystick through winmm, not DirectInput; OpenGL off | the port has d3d8.dll and no d3d9.dll; its opengl32.dll does not link whole yet |
+| `irrlicht/source/irrlicht/sources` (new) | Direct3D 8 on, Direct3D 9 off, the joystick through winmm, not DirectInput | the port has d3d8.dll and no d3d9.dll; dinput8.lib resolves to the wrong library |
 | `sdl12/src/video/windx5/SDL_dx5events.c` | `event >= WAIT_OBJECT_0` taken out of a condition | always true (WAIT_OBJECT_0 is 0), an error in the XP build (C4296) |
 | `sdl12/mixer/music.c` | `strtok` where the run-time has no `strtok_s` | msvcrt.dll of XP |
 | `chocdoom/sources` (new) | `vsnprintf`, `mkdir`, `putenv`, `strdup`, `stricmp`, `strnicmp` defined to the underscore names | msvcrt.lib of the XP build has those alone |
@@ -48,3 +48,11 @@ D3DX 8, which Irrlicht's Direct3D 8 driver calls for mipmaps and shader assembly
 E_NOTIMPL (no shader materials).
 
 ## Runs
+
+In the emulator (QEMU, raspi3ap), on an installation of PiXPSP1 of 2026-11-30:
+
+- `irrtest burnings`, `irrtest opengl` (35 frames a second at 320x240 on XP's software OpenGL): the scene as it should be.
+- `chocolate-doom -iwad freedoom1.wad -window -nosound`: the demo of Freedoom plays.
+- `sdlquake -nosound` with LibreQuake 0.09 (lite) in `id1\`: a level is drawn.
+
+Not tried: sound, full screen, a real board.

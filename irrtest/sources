@@ -1,7 +1,7 @@
 #
 # irrtest.exe: a first test of Irrlicht on the port, with no media: a textured, lit, spinning cube and a
 # sphere in front of a sky colour, drawn for some seconds by the driver named on the command line, and the
-# frames per second it reached.   irrtest [d3d8|software|burnings] [seconds]
+# frames per second it reached.   irrtest [d3d8|opengl|software|burnings] [seconds]
 #
 
 TARGETNAME=irrtest
@@ -24,6 +24,7 @@ TARGETLIBS=..\irrlicht\source\irrlicht\$(O)\irrlicht.lib \
            $(SDK_LIB_PATH)\gdi32.lib \
            $(SDK_LIB_PATH)\advapi32.lib \
            $(SDK_LIB_PATH)\winmm.lib \
+           $(SDK_LIB_PATH)\opengl32.lib \
            $(SDK_LIB_PATH)\d3d8.lib \
            $(SDK_LIB_PATH)\d3dx8.lib
 SOURCES=irrtest.cpp
