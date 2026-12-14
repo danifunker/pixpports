@@ -24,6 +24,13 @@ A build tree of PiXPSP1 is needed (its `build/make-xplib.sh` does the work):
 `build.sh` copies this repository into the build tree as `ported/pixpports` and builds each component (a
 directory with a `sources` file, as in the XP tree). Images land in the build tree's `obj/xp/image`.
 
+For ARM64 (the 64-bit port of PiXPSP1), the same with its ARM64 build tree:
+
+    PIXP_BUILD=/path/to/work64/RASPI ./build.sh sdl12 sdl12/main sdl12/mixer sdl12/net chocdoom sdlquake
+
+The ARM64 build of 2026-12-14 made `chocolate-doom.exe` and `sdlquake.exe` (built, not yet run; Irrlicht and
+irrtest were not built for ARM64).
+
 Rules the build tool sets: directory names are lower case (Irrlicht's `source/Irrlicht` and `aesGladman` are
 renamed), and `project.mk` stands at the root.
 
@@ -42,6 +49,8 @@ Each is marked `pixpports` in the file.
 | `chocdoom/sources` (new) | `vsnprintf`, `mkdir`, `putenv`, `strdup`, `stricmp`, `strnicmp` defined to the underscore names | msvcrt.lib of the XP build has those alone |
 | `sdlquake/*.c, *.h` | `_WIN32` renamed `QUAKE_WIN32_BACKEND` (never defined) in the game's files | those blocks are WinQuake's own DirectDraw, DirectSound and MGL back end; the SDL one is used |
 | `sdlquake/sys_sdl.c`, `console.c`, `chase.c` | the headers of Microsoft C in place of unistd.h and sys/time.h; the routine that makes code writable left empty; a missing declaration | Unix-only lines of the SDL port |
+| `sdlquake/d_polyse.c`, `r_alias.c`, `r_draw.c`, `r_edge.c`, `r_main.c`, `r_surf.c` | the cache alignment and the edge cache offsets in `size_t`, a row step by a byte pointer | `long` is 32 bits on 64-bit Windows: the pointers were cut |
+| `sdlquake/pr_cmds.c`, `pr_edict.c`, `sv_main.c` | `pr_string_temp` allocated in the hunk; the map name, start spot and world model name copied there (`ED_NewString`) | QuakeC keeps a string as its offset from `pr_strings` in an int: on a 64-bit system the program's static data is more than 2 GB from the hunk |
 
 D3DX 8, which Irrlicht's Direct3D 8 driver calls for mipmaps and shader assembly, is PiXPSP1's own
 (`ported/multimedia/directx/dxg/d3dx8`): `D3DXFilterTexture` is written, `D3DXAssembleShader` returns
