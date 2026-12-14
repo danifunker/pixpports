@@ -1067,6 +1067,8 @@ PR_Init
 */
 void PR_Init (void)
 {
+	extern char *pr_string_temp;
+	pr_string_temp = Hunk_AllocName (128, "pr_string_temp");	// pixpports: see pr_cmds.c
 	Cmd_AddCommand ("edict", ED_PrintEdict_f);
 	Cmd_AddCommand ("edicts", ED_PrintEdicts);
 	Cmd_AddCommand ("edictcount", ED_Count);

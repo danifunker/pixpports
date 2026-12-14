@@ -920,7 +920,9 @@ void PF_dprint (void)
 	Con_DPrintf ("%s",PF_VarString(0));
 }
 
-char	pr_string_temp[128];
+// pixpports: in the hunk, beside pr_strings (PR_Init): QuakeC keeps a string as its offset from pr_strings in an
+// int, and a 64-bit program's static data is more than 2 GB away from the heap the hunk is in (XP on ARM64)
+char	*pr_string_temp;
 
 void PF_ftos (void)
 {
