@@ -1,23 +1,54 @@
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "SDL_audio.h"
 #include "SDL_byteorder.h"
 #include "quakedef.h"
 
+/*
+ * PiXP (2026-12-16): the sound of this port as SDL Quake 1.0.9 had it gave the mixer the buffer of one
+ * callback of SDL (512 frames) for its whole "DMA buffer", and painted into it from the callback and from
+ * the game's thread alike: the game mixes a tenth of a second ahead, more than that buffer holds, into
+ * memory SDL had already queued or was playing. What came out was the sound in pieces, out of order.
+ * Now as the sound of Quake on a sound card is meant: the mixer has a ring of its own (a power of two,
+ * as snd_mix.c masks its positions), the game's thread paints into it ahead of the place being played
+ * (S_Update), and the callback of SDL only copies the next frames out of it and moves that place on.
+ */
+
+#define RING_SAMPLES 32768              /* samples of the ring, all channels: 16384 stereo frames */
+
 static dma_t the_shm;
 static int snd_inited;
+static unsigned char *ring;             /* the mixer's buffer */
+static int ring_bytes;                  /* its size */
+static volatile int ring_pos;           /* where it is played, in bytes */
 
 extern int desired_speed;
 extern int desired_bits;
 
 static void paint_audio(void *unused, Uint8 *stream, int len)
 {
-	if ( shm ) {
-		shm->buffer = stream;
-		shm->samplepos += len/(shm->samplebits/8)/2;
-		// Check for samplepos overflow?
-		S_PaintChannels (shm->samplepos);
+	int pos, first;
+
+	if ( !shm || !ring ) {
+		memset(stream, 0, len);
+		return;
 	}
+
+	pos = ring_pos;
+	while ( len > 0 ) {
+		first = ring_bytes - pos;
+		if ( first > len )
+			first = len;
+		memcpy(stream, ring + pos, first);
+		stream += first;
+		len -= first;
+		pos += first;
+		if ( pos >= ring_bytes )
+			pos = 0;
+	}
+	ring_pos = pos;
 }
 
 qboolean SNDDMA_Init(void)
@@ -47,39 +78,22 @@ qboolean SNDDMA_Init(void)
 	desired.samples = 512;
 	desired.callback = paint_audio;
 
-	/* Open the audio device */
-	if ( SDL_OpenAudio(&desired, &obtained) < 0 ) {
+	/* Open the audio device: SDL converts when the device has another format */
+	if ( SDL_OpenAudio(&desired, NULL) < 0 ) {
         	Con_Printf("Couldn't open SDL audio: %s\n", SDL_GetError());
 		return 0;
 	}
+	memcpy(&obtained, &desired, sizeof(desired));
 
-	/* Make sure we can support the audio format */
-	switch (obtained.format) {
-		case AUDIO_U8:
-			/* Supported */
-			break;
-		case AUDIO_S16LSB:
-		case AUDIO_S16MSB:
-			if ( ((obtained.format == AUDIO_S16LSB) &&
-			     (SDL_BYTEORDER == SDL_LIL_ENDIAN)) ||
-			     ((obtained.format == AUDIO_S16MSB) &&
-			     (SDL_BYTEORDER == SDL_BIG_ENDIAN)) ) {
-				/* Supported */
-				break;
-			}
-			/* Unsupported, fall through */;
-		default:
-			/* Not supported -- force SDL to do our bidding */
-			SDL_CloseAudio();
-			if ( SDL_OpenAudio(&desired, NULL) < 0 ) {
-        			Con_Printf("Couldn't open SDL audio: %s\n",
-							SDL_GetError());
-				return 0;
-			}
-			memcpy(&obtained, &desired, sizeof(desired));
-			break;
+	/* The mixer's ring, silent */
+	ring_bytes = RING_SAMPLES * ((obtained.format & 0xFF) / 8);
+	ring = (unsigned char *)malloc(ring_bytes);
+	if ( !ring ) {
+		SDL_CloseAudio();
+		return 0;
 	}
-	SDL_PauseAudio(0);
+	memset(ring, (obtained.format == AUDIO_U8) ? 0x80 : 0, ring_bytes);
+	ring_pos = 0;
 
 	/* Fill the audio DMA information block */
 	shm = &the_shm;
@@ -87,17 +101,20 @@ qboolean SNDDMA_Init(void)
 	shm->samplebits = (obtained.format & 0xFF);
 	shm->speed = obtained.freq;
 	shm->channels = obtained.channels;
-	shm->samples = obtained.samples*shm->channels;
+	shm->samples = RING_SAMPLES;
 	shm->samplepos = 0;
 	shm->submission_chunk = 1;
-	shm->buffer = NULL;
+	shm->buffer = ring;
 
 	snd_inited = 1;
+	SDL_PauseAudio(0);
 	return 1;
 }
 
 int SNDDMA_GetDMAPos(void)
 {
+	/* in samples (all channels), as S_Update takes it */
+	shm->samplepos = ring_pos / (shm->samplebits / 8);
 	return shm->samplepos;
 }
 
@@ -107,6 +124,9 @@ void SNDDMA_Shutdown(void)
 	{
 		SDL_CloseAudio();
 		snd_inited = 0;
+		shm = NULL;
+		free(ring);
+		ring = NULL;
 	}
 }
 
