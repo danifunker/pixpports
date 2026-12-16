@@ -67,11 +67,16 @@ static AudioBootStrap *bootstrap[] = {
 #if SDL_AUDIO_DRIVER_NAS
 	&NAS_bootstrap,
 #endif
-#if SDL_AUDIO_DRIVER_DSOUND
-	&DSOUND_bootstrap,
-#endif
+	/* PiXP: the wave output first. The sound drivers of the port are wave
+	   drivers: DirectSound on them is the emulation of dsound.dll, a mixer
+	   and a timer of its own over the same wave device, which adds its
+	   delay and breaks up where the wave output alone plays clean (Pi 4,
+	   2026-12-15). SDL_AUDIODRIVER=dsound still selects it. */
 #if SDL_AUDIO_DRIVER_WAVEOUT
 	&WAVEOUT_bootstrap,
+#endif
+#if SDL_AUDIO_DRIVER_DSOUND
+	&DSOUND_bootstrap,
 #endif
 #if SDL_AUDIO_DRIVER_PAUD
 	&Paud_bootstrap,
