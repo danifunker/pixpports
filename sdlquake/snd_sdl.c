@@ -111,6 +111,12 @@ qboolean SNDDMA_Init(void)
 	return 1;
 }
 
+/* Nothing to send on: the callback of SDL takes the sound out of the ring. (S_Update_ calls this;
+   without it the program linked with the name unresolved and ended there, 2026-12-22.) */
+void SNDDMA_Submit(void)
+{
+}
+
 int SNDDMA_GetDMAPos(void)
 {
 	/* in samples (all channels), as S_Update takes it */
