@@ -857,7 +857,9 @@ void S_ExtraUpdate (void)
 
 void S_Update_(void)
 {
-#ifndef SDL
+/* PiXP (2026-12-22): this body was left out of the SDL build, whose callback painted the sound itself.
+   Since snd_sdl.c gave the mixer a ring of its own (2026-12-16) the callback only copies out of the ring,
+   and with nothing painting into it the game was silent. The game thread paints here again. */
 
 	unsigned        endtime;
 	int				samps;
@@ -903,7 +905,6 @@ void S_Update_(void)
 	S_PaintChannels (endtime);
 
 	SNDDMA_Submit ();
-#endif /* ! SDL */
 }
 
 /*
