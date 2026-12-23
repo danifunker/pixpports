@@ -879,6 +879,12 @@ void S_Update_(void)
 
 // mix ahead of current position
 	endtime = soundtime + _snd_mixahead.value * shm->speed;
+#ifdef SDL
+	{
+		extern int snd_sdl_ahead;
+		endtime += snd_sdl_ahead;	/* PiXP: what the callback may take before the next frame */
+	}
+#endif
 	samps = shm->samples >> (shm->channels-1);
 	if (endtime - soundtime > samps)
 		endtime = soundtime + samps;

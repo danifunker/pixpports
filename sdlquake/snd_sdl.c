@@ -23,6 +23,8 @@ static int snd_inited;
 static unsigned char *ring;             /* the mixer's buffer */
 static int ring_bytes;                  /* its size */
 static volatile int ring_pos;           /* where it is played, in bytes */
+static int silence;                     /* the byte of a silent sample */
+int snd_sdl_ahead;                      /* sample pairs SDL may take at once: the game paints that much further ahead */
 
 extern int desired_speed;
 extern int desired_bits;
@@ -42,6 +44,9 @@ static void paint_audio(void *unused, Uint8 *stream, int len)
 		if ( first > len )
 			first = len;
 		memcpy(stream, ring + pos, first);
+		/* what was played is cleared: should the game fall behind, silence follows, not the sound of
+		   a lap of the ring ago (heard as the ends of sounds repeating, and new ones a lap late) */
+		memset(ring + pos, silence, first);
 		stream += first;
 		len -= first;
 		pos += first;
@@ -92,7 +97,10 @@ qboolean SNDDMA_Init(void)
 		SDL_CloseAudio();
 		return 0;
 	}
-	memset(ring, (obtained.format == AUDIO_U8) ? 0x80 : 0, ring_bytes);
+	silence = (obtained.format == AUDIO_U8) ? 0x80 : 0;
+	memset(ring, silence, ring_bytes);
+	/* SDL asks for a buffer at a time and keeps two with the device */
+	snd_sdl_ahead = 3 * desired.samples;
 	ring_pos = 0;
 
 	/* Fill the audio DMA information block */
