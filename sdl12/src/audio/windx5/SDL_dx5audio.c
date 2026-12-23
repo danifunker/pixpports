@@ -89,6 +89,26 @@ static int Audio_Available(void)
 			/* DirectSoundCaptureCreate was added in DX5 */
 			if (!GetProcAddress(DSoundDLL, TEXT("DirectSoundCaptureCreate")))
 				dsound_ok = 0;
+		}
+		/* PiXP: not the emulation of DirectSound on a wave driver
+		   (see SDL_audio.c): the wave output itself is better. */
+		if (dsound_ok) {
+			HRESULT (WINAPI *Create)(LPGUID, LPDIRECTSOUND *, LPUNKNOWN);
+			LPDIRECTSOUND Sound = NULL;
+			DSCAPS Caps;
+
+			Create = (void *)GetProcAddress(DSoundDLL, TEXT("DirectSoundCreate"));
+			if ( Create == NULL || Create(NULL, &Sound, NULL) != DS_OK || Sound == NULL ) {
+				dsound_ok = 0;
+			} else {
+				SDL_memset(&Caps, 0, sizeof(Caps));
+				Caps.dwSize = sizeof(Caps);
+				if ( IDirectSound_GetCaps(Sound, &Caps) != DS_OK ||
+				     (Caps.dwFlags & DSCAPS_EMULDRIVER) ) {
+					dsound_ok = 0;
+				}
+				IDirectSound_Release(Sound);
+			}
 
 		}
 		/* Clean up.. */
