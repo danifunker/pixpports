@@ -1,0 +1,3 @@
+// chocolate-doom.exe: its icon (drawn for the port: tools/pixpicons.py of PiXPSP1; not the icon of
+// Chocolate Doom, whose resource script, msvc\win32.rc, names files this copy of the source has not).
+1 ICON "doom.ico"

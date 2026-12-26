@@ -175,4 +175,5 @@ SOURCES=\
     textscreen\txt_utf8.c \
     textscreen\txt_widget.c \
     textscreen\txt_window_action.c \
-    textscreen\txt_window.c 
+    textscreen\txt_window.c \
+    chocolate-doom.rc

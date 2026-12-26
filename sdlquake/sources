@@ -95,4 +95,5 @@ SOURCES=\
     world.c \
     zone.c \
     d_vars.c \
-    nonintel.c 
+    nonintel.c \
+    sdlquake.rc
