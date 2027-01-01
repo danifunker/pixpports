@@ -1,0 +1,33 @@
+--- a/Source/exehead/exec.c	2027-01-01 16:19:38.878704873 -0500
++++ b/Source/exehead/exec.c	2027-01-01 16:19:38.881475578 -0500
+@@ -204,7 +204,7 @@
+     {
+       typedef LONG (WINAPI * RegDeleteKeyExType)(HKEY, LPCTSTR, REGSAM, DWORD);
+       RegDeleteKeyExType RDKE = (RegDeleteKeyExType)
+-      #if !defined(_WIN64) || defined(_M_IA64)
++      #if !defined(_WIN64) || defined(_M_IA64) || defined(_M_ARM64) // pixpports: XP before SP2 has no RegDeleteKeyEx
+         myGetProcAddress(MGA_RegDeleteKeyEx);
+       if (!RDKE)
+         retval = RegDeleteKey(hThisKey, SubKey);
+--- a/Source/exehead/util.c	2027-01-01 16:19:38.867230689 -0500
++++ b/Source/exehead/util.c	2027-01-01 16:19:38.869740800 -0500
+@@ -1169,7 +1169,7 @@
+   {"KERNEL32", "GetDiskFreeSpaceExW"},
+   {"KERNEL32", "GetUserDefaultUILanguage"},
+ #endif
+-#if !defined(_WIN64) || defined(_M_IA64)
++#if !defined(_WIN64) || defined(_M_IA64) || defined(_M_ARM64) // pixpports: XP before SP2 has no RegDeleteKeyEx
+   {"ADVAPI32", "RegDeleteKeyExW"},
+ #endif
+   {"ADVAPI32", "InitiateShutdownW"},
+--- a/Source/exehead/util.h	2027-01-01 16:19:38.856431346 -0500
++++ b/Source/exehead/util.h	2027-01-01 16:19:38.859176186 -0500
+@@ -169,7 +169,7 @@
+   MGA_GetDiskFreeSpaceEx,
+   MGA_GetUserDefaultUILanguage,
+ #endif
+-#if !defined(_WIN64) || defined(_M_IA64)
++#if !defined(_WIN64) || defined(_M_IA64) || defined(_M_ARM64) // pixpports: XP before SP2 has no RegDeleteKeyEx
+   MGA_RegDeleteKeyEx,
+ #endif
+   MGA_InitiateShutdown,

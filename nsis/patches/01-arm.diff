@@ -1,0 +1,177 @@
+--- a/Contrib/System/Source/System.c
++++ b/Contrib/System/Source/System.c
+@@ -292,70 +292,42 @@
+ } PLUGINFUNCTIONEND
+ 
+ 
+-#ifdef SYSTEM_ARM64
++#if defined(SYSTEM_ARM64) || defined(SYSTEM_ARM)
+ /*
+-TODO: CallProc not implemented.
+-Fake the behavior of the System plugin for the LoadImage API function etc. so MUI works.
+-BUGBUG: MUI is leaking DeleteObject
++pixpports: the call itself, in C. Both ARM conventions put the first arguments in registers (8 on ARM64, 4 on ARM)
++and the rest on the stack in words, and the caller cleans up, so that a call with more arguments than the function
++has does no harm. Structures by value and floating point are not supported (nor are they on the other processors).
+ */
++#define MAXARGS 20
++typedef ULONGLONG (*ANYPROC)(INT_PTR,INT_PTR,INT_PTR,INT_PTR,INT_PTR,INT_PTR,INT_PTR,INT_PTR,INT_PTR,INT_PTR,
++    INT_PTR,INT_PTR,INT_PTR,INT_PTR,INT_PTR,INT_PTR,INT_PTR,INT_PTR,INT_PTR,INT_PTR);
++SystemProc* CALLBACK SetCallProcResultValues(SystemProc *proc, ULARGE_INTEGER retval);
+ SystemProc* CallProc(SystemProc *proc)
+ {
+-    INT_PTR ret, *place;
+-    if (!lstrcmp(proc->ProcName, sizeof(TCHAR) > 1 ? _T("LoadImageW") : _T("LoadImageA")))
++    INT_PTR a[MAXARGS];
++    ULARGE_INTEGER ret;
++    int i, n = 0;
++    for (i = 0; i < MAXARGS; i++) a[i] = 0;
++    for (i = 1; i <= proc->ParamCount; i++)
+     {
+-        ret = (INT_PTR) LoadImage((HINSTANCE)proc->Params[1].Value, (LPCTSTR)proc->Params[2].Value, (UINT)proc->Params[3].Value, (int)proc->Params[4].Value, (int)proc->Params[5].Value, (UINT)proc->Params[6].Value);
+-        LastError = GetLastError();
+-    }
+-    else if (!lstrcmp(proc->ProcName, _T("GetClientRect")))
+-        ret = GetClientRect((HWND)proc->Params[1].Value, (RECT*)proc->Params[2].Value);
+-    else if (!lstrcmp(proc->ProcName, _T("GetWindowRect")))
+-        ret = GetWindowRect((HWND)proc->Params[1].Value, (RECT*)proc->Params[2].Value);
+-    else if (!lstrcmp(proc->ProcName, _T("MapWindowPoints")))
+-        ret = MapWindowPoints((HWND)proc->Params[1].Value, (HWND)proc->Params[2].Value, (POINT*)proc->Params[3].Value, (UINT)proc->Params[4].Value);
+-    else if (!lstrcmp(proc->ProcName, _T("SetWindowPos")))
+-        ret = SetWindowPos((HWND)proc->Params[1].Value, (HWND)proc->Params[2].Value, (int)proc->Params[3].Value, (int)proc->Params[4].Value, (int)proc->Params[5].Value, (int)proc->Params[6].Value, (UINT)proc->Params[7].Value);
+-    else if (!lstrcmp(proc->ProcName, _T("GetWindowLong")))
+-        ret = GetWindowLong((HWND)proc->Params[1].Value, (int)proc->Params[2].Value);
+-    else if (!lstrcmp(proc->ProcName, _T("SetWindowLong")))
+-        ret = SetWindowLong((HWND)proc->Params[1].Value, (int)proc->Params[2].Value, (LONG)proc->Params[3].Value);
+-    else if (!lstrcmp(proc->ProcName, _T("GetWindowText")))
+-        ret = GetWindowText((HWND)proc->Params[1].Value, (LPTSTR)proc->Params[2].Value, (int)proc->Params[3].Value);
+-    else if (!lstrcmp(proc->ProcName, _T("SendMessageA")))
+-        ret = SendMessageA((HWND)proc->Params[1].Value, (UINT)proc->Params[2].Value, (WPARAM)proc->Params[3].Value, (LPARAM)proc->Params[4].Value);
+-    else if (!lstrcmp(proc->ProcName, _T("SendMessage")) || !lstrcmp(proc->ProcName, _T("SendMessageW")))
+-        ret = SendMessageW((HWND)proc->Params[1].Value, (UINT)proc->Params[2].Value, (WPARAM)proc->Params[3].Value, (LPARAM)proc->Params[4].Value);
+-    else if (!lstrcmp(proc->ProcName, _T("GetVersionEx"))) // For winver
+-        ret = GetVersionEx((OSVERSIONINFO*)proc->Params[1].Value), LastError = GetLastError();
+-    else if (!lstrcmp(proc->ProcName, _T("GetNativeSystemInfo")))
+-        GetNativeSystemInfo((SYSTEM_INFO*)(ret = proc->Params[1].Value));
+-    else if (!lstrcmp(proc->ProcName, _T("CharNextW"))) // For x64
+-        ret = (INT_PTR) CharNextW((LPWSTR)proc->Params[1].Value);
+-    else if (!lstrcmp(proc->ProcName, _T("GetCurrentProcess"))) // For x64
+-        ret = (INT_PTR) GetCurrentProcess();
+-    else if (!lstrcmp(proc->ProcName, _T("IsWow64Process"))) // For x64
+-    {
+-        if (!(ret = (INT_PTR) GetProcAddress(LoadLibrary(_T("KERNEL32")), "IsWow64Process"))) goto fail;
+-        ret = ((BOOL(WINAPI*)(HANDLE,BOOL*))ret)((HANDLE)proc->Params[1].Value, (BOOL*)proc->Params[2].Value);
+-    }
+-    else if (!lstrcmp(proc->ProcName, _T("IsWow64Process2"))) // For x64
+-    {
+-        if (!(ret = (INT_PTR) GetProcAddress(LoadLibrary(_T("KERNEL32")), "IsWow64Process2"))) goto fail;
+-        ret = ((BOOL(WINAPI*)(HANDLE,USHORT*,USHORT*))ret)((HANDLE)proc->Params[1].Value, (USHORT*)proc->Params[2].Value, (USHORT*)proc->Params[3].Value);
+-    }
+-    else if (!lstrcmp(proc->ProcName, _T("Wow64EnableWow64FsRedirection"))) // For x64
+-    {
+-        if (!(ret = (INT_PTR) GetProcAddress(LoadLibrary(_T("KERNEL32")), "Wow64EnableWow64FsRedirection"))) goto fail;
+-        ret = ((BYTE(WINAPI*)(BYTE))ret)((BYTE)proc->Params[1].Value);
++#ifdef SYSTEM_ARM
++        if (proc->Params[i].Size == 2) n = (n + 1) & ~1; // 64 bits: an even register, or 8 aligned on the stack
++        if (n + proc->Params[i].Size > MAXARGS) goto toomany;
++        a[n++] = proc->Params[i].Value;
++        if (proc->Params[i].Size == 2) a[n++] = proc->Params[i]._value;
++#else
++        if (n >= MAXARGS) goto toomany;
++        a[n++] = proc->Params[i].Value;
++#endif
+     }
+-    else fail:
+-        proc->ProcResult = PR_ERROR, ret = 0, LastError = ERROR_INVALID_FUNCTION;
+-    place = (INT_PTR*) proc->Params[0].Value;
+-    if (!ParamIsPointer(proc->Params[0])) place = (INT_PTR*) &(proc->Params[0].Value);
+-    if (place) *place = ret;
++    ret.QuadPart = ((ANYPROC) proc->Proc)(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7],a[8],a[9],a[10],a[11],a[12],a[13],a[14],a[15],a[16],a[17],a[18],a[19]);
++    return SetCallProcResultValues(proc, ret);
++toomany:
++    proc->ProcResult = PR_ERROR, LastError = ERROR_INVALID_FUNCTION;
+     return proc;
+ }
+ #endif //~ SYSTEM_ARM64
+-#ifdef _WIN64
++#if defined(_WIN64) || defined(SYSTEM_ARM)
+ /*
+ BUGBUG: TODO: CallBack support not implemented!
+ */
+@@ -1256,7 +1228,7 @@
+ 
+ HANDLE CreateCallback(SystemProc *cbproc)
+ {
+-#if defined(SYSTEM_AMD64) || defined(SYSTEM_ARM64)
++#if defined(SYSTEM_AMD64) || defined(SYSTEM_ARM64) || defined(SYSTEM_ARM)
+     return BUGBUG64(HANDLE) NULL;
+ #else
+     char *mem;
+@@ -1455,7 +1427,7 @@
+ #ifdef SYSTEM_X86
+         retexpr[0] = (char) 0xC2;
+         retexpr[2] = 0x00;
+-#elif defined(SYSTEM_AMD64) || defined(SYSTEM_ARM64)
++#elif defined(SYSTEM_AMD64) || defined(SYSTEM_ARM64) || defined(SYSTEM_ARM)
+         retexpr[0] = BUGBUG64(0);
+ #else
+ #error TODO
+--- a/Contrib/System/Source/System.h
++++ b/Contrib/System/Source/System.h
+@@ -9,6 +9,8 @@
+ #  define SYSTEM_X86
+ #elif defined(_M_ARM64)
+ #  define SYSTEM_ARM64
++#elif defined(_M_ARM)
++#  define SYSTEM_ARM
+ #else
+ #  error "Unknown architecture!"
+ #endif
+@@ -149,7 +151,7 @@
+         #pragma pack(pop)
+         */
+         char asm_code[10];
+-    #elif defined(SYSTEM_AMD64) || defined(SYSTEM_ARM64)
++    #elif defined(SYSTEM_AMD64) || defined(SYSTEM_ARM64) || defined(SYSTEM_ARM)
+         char asm_code[BUGBUG64(1)]; // TODO: BUGBUG64
+     #else
+         #error "Asm thunk not implemented for this architecture!"
+@@ -161,7 +163,7 @@
+ // Free() only knows about pNext in CallbackThunk, it does not know anything about the assembly, that is where this helper comes in...
+ #ifdef SYSTEM_X86
+ #   define GetAssociatedSysProcFromCallbackThunkPtr(pCbT) ( (SystemProc*)  *(unsigned int*) (((char*)(pCbT))+1) )
+-#elif defined(SYSTEM_AMD64) || defined(SYSTEM_ARM64)
++#elif defined(SYSTEM_AMD64) || defined(SYSTEM_ARM64) || defined(SYSTEM_ARM)
+ #   define GetAssociatedSysProcFromCallbackThunkPtr(pCbT) BUGBUG64(NULL)
+ #else
+ #   error "GetAssociatedSysProcFromCallbackThunkPtr not defined for the current architecture!"
+--- a/Source/build.cpp
++++ b/Source/build.cpp
+@@ -4043,7 +4043,8 @@
+     { TARGET_X86ANSI,    _T("NSIS_IX86"),  _T("300") },
+     { TARGET_X86UNICODE, _T("NSIS_IX86"),  _T("400") },
+     { TARGET_AMD64,      _T("NSIS_AMD64"), _T("1")   },
+-    { TARGET_ARM64,      _T("NSIS_ARM64"), _T("1")   }
++    { TARGET_ARM64,      _T("NSIS_ARM64"), _T("1")   },
++    { TARGET_ARM,        _T("NSIS_ARM"),   _T("1")   }
+   };
+   for (i = 0; i < COUNTOF(tdef); ++i) definedlist.del(tdef[i].def);
+   unsigned int success = false;
+@@ -4060,6 +4061,7 @@
+   case TARGET_X86UNICODE: return _T("x86-unicode");
+   case TARGET_AMD64     : return _T("amd64-unicode");
+   case TARGET_ARM64     : return _T("arm64-unicode");
++  case TARGET_ARM       : return _T("arm-unicode");
+   default: return defval;
+   }
+ }
+--- a/Source/build.h
++++ b/Source/build.h
+@@ -240,6 +240,7 @@
+       TARGET_X86UNICODE,
+       TARGET_AMD64, // Always Unicode
+       TARGET_ARM64, // Always Unicode
++      TARGET_ARM, // pixpports: 32-bit ARM (Thumb-2), always Unicode
+       TARGET_UNKNOWN,
+       TARGETCOUNT = (TARGET_UNKNOWN-TARGETFIRST)
+     } TARGETTYPE;

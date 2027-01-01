@@ -19,6 +19,9 @@ Windows XP tree.
 | `chocdoom/` | Chocolate Doom 2.3.0: `chocolate-doom.exe`. Needs an IWAD: Freedoom (BSD licence, freedoom.github.io) or the Doom of id Software. | GPL 2 or later | compiles and links whole |
 | `sdlquake/` | SDL Quake 1.0.9: `sdlquake.exe`, the WinQuake of id Software's source release over SDL, software renderer in C. Single player only here (the no-network module). Needs `id1\pak0.pak`. | GPL 2 | compiles and links whole |
 | `dosbox/` | DOSBox SVN trunk r4494: `dosbox.exe`, with its recompiling core for both processors. Built by `dosbox/build-sdk.sh` with the SDK of PiXPSP1, not by `build.sh`. See [`dosbox/README.PIXP.md`](dosbox/README.PIXP.md). | GPL 2 or later | runs in the emulator on both ports |
+| `7zip/` | 7-Zip 26.07, whole, with its installer. Built by `7zip/build.sh` with the SDK. See [`7zip/README.PIXP.md`](7zip/README.PIXP.md). | LGPL, with the unRAR restriction | runs in the emulator on both ports |
+| `notepadpp/` | Notepad++ 7.9.2, the last version for Windows XP. Built by `notepadpp/build.sh` with the SDK. See [`notepadpp/README.PIXP.md`](notepadpp/README.PIXP.md). | GPL | runs in the emulator on both ports |
+| `nsis/` | NSIS 3.12 making installers for both ports, and those of Notepad++ and DOSBox. See [`nsis/README.PIXP.md`](nsis/README.PIXP.md). | zlib, CPL | the installers run in the emulator on both ports |
 | `wincdemu/` | WinCDEmu 4.1, the virtual CD/DVD drive: the patches and build scripts of its port (the sources stay in sysprogs' repositories). Built by PiXPSP1's `apps/wincdemu.sh`, not by `build.sh`. See [`wincdemu/README.md`](wincdemu/README.md). | LGPL | builds for both ports; installs on ARM64 in the emulator |
 
 ## Building

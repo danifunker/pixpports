@@ -1,0 +1,13 @@
+--- a/CPP/7zip/UI/FileManager/FM.mak	2027-01-01 16:07:09.327700927 -0500
++++ b/CPP/7zip/UI/FileManager/FM.mak	2027-01-01 16:07:09.332143813 -0500
+@@ -6,8 +6,8 @@
+ !ELSE
+ LIBS = $(LIBS) comctl32.lib htmlhelp.lib comdlg32.lib Mpr.lib Gdi32.lib
+ CFLAGS = $(CFLAGS) -DZ7_DEVICE_FILE
+-LFLAGS = $(LFLAGS) /DELAYLOAD:mpr.dll
+-LIBS = $(LIBS) delayimp.lib
++# (pixpports: the SDK has no delay-load helper) LFLAGS = $(LFLAGS) /DELAYLOAD:mpr.dll
++# LIBS = $(LIBS) delayimp.lib
+ !ENDIF
+ 
+ FM_OBJS = \

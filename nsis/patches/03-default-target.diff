@@ -1,0 +1,11 @@
+--- a/Source/build.cpp	2027-01-01 16:23:28.041731738 -0500
++++ b/Source/build.cpp	2027-01-01 16:23:28.047909482 -0500
+@@ -129,7 +129,7 @@
+   definedlist.add(_T("NSIS_VERSION"), NSIS_VERSION);
+   definedlist.add(_T("NSIS_PACKEDVERSION"), NSIS_PACKEDVERSION);
+ 
+-  m_target_type=TARGET_X86UNICODE;
++  m_target_type=TARGET_ARM64; // pixpports: there are no stubs for x86 here
+ #ifdef _WIN32
+   if (sizeof(void*) > 4) m_target_type = TARGET_AMD64; // BUGBUG: scons 'TARGET_ARCH' should specify the default
+ #endif

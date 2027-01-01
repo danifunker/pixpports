@@ -17,6 +17,8 @@ DOSBox needs a C++ library newer than XP's headers have, so it is built with the
 
 ## Running
 
+`../nsis/make-installers.sh` makes an installer of it, with shortcuts and an "Open in DOSBox" entry in the menu of folders.
+
 Put `dosbox.exe` and `dosbox.conf` in one directory and start DOSBox there. `README` is DOSBox's own manual.
 
 - **Speed:** `core=auto` uses the interpreter for real-mode programs and the recompiler for protected-mode
