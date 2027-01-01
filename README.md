@@ -7,7 +7,7 @@ Windows XP tree.
 | Port | Build tree (`PIXP_BUILD`) | State |
 |---|---|---|
 | 32-bit ARM | `work/RASPI` | every component below builds; see "Runs" |
-| ARM64 | `work64/RASPI` | SDL, Chocolate Doom and SDL Quake build (2026-12-14); Irrlicht and irrtest not built yet; WinCDEmu builds |
+| ARM64 | `work64/RASPI` | SDL, Chocolate Doom and SDL Quake build (2026-12-14); Irrlicht and irrtest not built yet; WinCDEmu builds; DOSBox builds |
 
 ## What is here
 
@@ -18,6 +18,7 @@ Windows XP tree.
 | `sdl12/` | SDL 1.2.15 as a static library (`sdl.lib`, with `sdlmain.lib`): video through DirectDraw and GDI, sound through DirectSound and the wave device. With it `sdl12/mixer` (SDL_mixer 1.2.12: WAVE, AIFF, VOC, MIDI through the MIDI device of Windows) and `sdl12/net` (SDL_net 1.2.8). | LGPL 2.1 (SDL), zlib (SDL_mixer, SDL_net) | compiles and links whole |
 | `chocdoom/` | Chocolate Doom 2.3.0: `chocolate-doom.exe`. Needs an IWAD: Freedoom (BSD licence, freedoom.github.io) or the Doom of id Software. | GPL 2 or later | compiles and links whole |
 | `sdlquake/` | SDL Quake 1.0.9: `sdlquake.exe`, the WinQuake of id Software's source release over SDL, software renderer in C. Single player only here (the no-network module). Needs `id1\pak0.pak`. | GPL 2 | compiles and links whole |
+| `dosbox/` | DOSBox SVN trunk r4494: `dosbox.exe`, with its recompiling core for both processors. Built by `dosbox/build-sdk.sh` with the SDK of PiXPSP1, not by `build.sh`. See [`dosbox/README.PIXP.md`](dosbox/README.PIXP.md). | GPL 2 or later | runs in the emulator on both ports |
 | `wincdemu/` | WinCDEmu 4.1, the virtual CD/DVD drive: the patches and build scripts of its port (the sources stay in sysprogs' repositories). Built by PiXPSP1's `apps/wincdemu.sh`, not by `build.sh`. See [`wincdemu/README.md`](wincdemu/README.md). | LGPL | builds for both ports; installs on ARM64 in the emulator |
 
 ## Building
