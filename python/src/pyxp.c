@@ -121,13 +121,25 @@ HRESULT WINAPI PathCchCombineEx(wchar_t *out, size_t n, const wchar_t *a, const 
 }
 
 /* addresses and interfaces */
+/* (not by WSAAddressToString, which knows IPv6 only where that is installed: XP comes without) */
 const char *WSAAPI pixp_inet_ntop(int af, const void *in, char *out, size_t n)
 {
-    struct sockaddr_in a4; struct sockaddr_in6 a6; DWORD k = (DWORD)n; int r;
-    if (af == AF_INET) { memset(&a4, 0, sizeof a4); a4.sin_family = AF_INET; memcpy(&a4.sin_addr, in, 4); r = WSAAddressToStringA((struct sockaddr *)&a4, sizeof a4, NULL, out, &k); }
-    else if (af == AF_INET6) { memset(&a6, 0, sizeof a6); a6.sin6_family = AF_INET6; memcpy(&a6.sin6_addr, in, 16); r = WSAAddressToStringA((struct sockaddr *)&a6, sizeof a6, NULL, out, &k); }
-    else { WSASetLastError(WSAEAFNOSUPPORT); return NULL; }
-    return r ? NULL : out;
+    const unsigned char *b = in; char t[48], *o = t; int i, k, at = -1, len = 1;
+    if (af == AF_INET) o += sprintf(o, "%d.%d.%d.%d", b[0], b[1], b[2], b[3]);
+    else if (af == AF_INET6) {
+        for (i = 0; i < 8; i++) {                               /* (the first of the longest runs of two zeros or more is ::) */
+            for (k = i; k < 8 && !b[2 * k] && !b[2 * k + 1]; k++) ;
+            if (k - i > len) { at = i; len = k - i; }
+        }
+        for (i = 0; i < 8; i++) {
+            if (i == at) { o += sprintf(o, i + len == 8 ? "::" : ":"); i += len - 1; continue; }
+            if (i) *o++ = ':';
+            if (i == 6 && at == 0 && (len == 6 || (len == 5 && b[10] == 255 && b[11] == 255))) { o += sprintf(o, "%d.%d.%d.%d", b[12], b[13], b[14], b[15]); break; }
+            o += sprintf(o, "%x", b[2 * i] << 8 | b[2 * i + 1]);
+        }
+    } else { WSASetLastError(WSAEAFNOSUPPORT); return NULL; }
+    *o = 0; if ((size_t)(o - t) >= n) { WSASetLastError(ERROR_INSUFFICIENT_BUFFER); return NULL; }
+    return strcpy(out, t);
 }
 int WSAAPI pixp_inet_pton(int af, const char *in, void *out)
 {
@@ -159,6 +171,20 @@ int WSAAPI pixp_inet_pton(int af, const char *in, void *out)
         memcpy(out, b, 16); return 1;
     }
     WSASetLastError(WSAEAFNOSUPPORT); return -1;
+}
+/* (XP answers with IPv6 addresses, and first, also where IPv6 is not installed and no such socket can be made, so that
+   "python -m http.server" could not start; later Windows leaves them out, and so does this, unless only IPv6 is asked for) */
+#undef getaddrinfo
+int WSAAPI pixp_getaddrinfo(const char *host, const char *port, const struct addrinfo *hints, struct addrinfo **out)
+{
+    struct addrinfo **at, *a; SOCKET s; int e = getaddrinfo(host, port, hints, out), four = 0;
+    if (e || (hints && hints->ai_family != AF_UNSPEC)) return e;
+    for (a = *out; a; a = a->ai_next) four |= a->ai_family == AF_INET;
+    if (!four) return 0;
+    if ((s = socket(AF_INET6, SOCK_DGRAM, 0)) != INVALID_SOCKET) { closesocket(s); return 0; }
+    for (at = out; (a = *at); )
+        if (a->ai_family == AF_INET6) { *at = a->ai_next; a->ai_next = NULL; freeaddrinfo(a); } else at = &a->ai_next;
+    return 0;
 }
 /* (the names XP has no function for are made as later Windows makes them: by type and number) */
 static void if_name(const MIB_IFROW *r, char *out)

@@ -22,7 +22,7 @@ fi
 P=$S/$PY
 vcx() { python3 -I -c 'import re,sys; print("\n".join(sys.argv[2]+"/"+x.replace("\\","/")[3:] for x in re.findall(r"ClCompile Include=\"(\.\.\\[^\"]+\.c)\"", open(sys.argv[2]+"/PCbuild/"+sys.argv[1]+".vcxproj").read())))' $1 $P; }  # the C files of a project of Python's
 WARN="-w -Wno-error=implicit-int -Wno-error=int-conversion -Wno-error=incompatible-function-pointer-types"
-B="-O2 -DNDEBUG -fno-strict-aliasing -ffp-contract=off -include $H/src/pyxp.h -I$H/src -I$H/../common/xp -I$H/../common/xp/wrap $WARN"
+B="-O2 -DNDEBUG -fno-strict-aliasing -ffp-contract=off -include $H/src/pyxp.h -I$H/src -I$XPI -I$XPI/wrap $WARN"
 implib() { # DLL FUNCTION...: an import library (and the list for link_exe) of a DLL of XP's that the tools have none of
     local d=$1 m=arm64; shift; [ $NT4_ARCH = xp-arm64 ] || m=arm
     [ -f $DEFS/$d.def ] || { echo "LIBRARY $d.dll"; echo EXPORTS; printf '    %s\n' "$@"; } > $DEFS/$d.def
@@ -33,7 +33,7 @@ exports() { # FILE DLL: what a DLL of ours has, for link_exe's check
 }
 pyd() { # MODULE LIBRARIES...: DLLs/MODULE.pyd from its project's files (F: more flags)
     local m=$1 p=$1; shift; ( cc_all $O/obj/m/$m "$M ${F:-}" $(vcx $p)
-    link_exe ${D:-$A/DLLs}/$m.pyd -Xlinker -dll -Xlinker -export:PyInit_$m -Xlinker -implib:$O/obj/$m.lib $ARMRT $O/obj/dll/src_dllmain.obj $O/obj/m/$m/*.obj $O/lib/python39.lib "$@" $SYS ) || ${KEEP:-exit 1}     # (KEEP=true: on to the next)
+    link_exe ${D:-$A/DLLs}/$m.pyd -Xlinker -dll -Xlinker -export:PyInit_$m -Xlinker -implib:$O/obj/$m.lib $O/obj/dll/src_dllmain.obj $O/obj/m/$m/*.obj $O/lib/python39.lib "$@" $SYS ) || ${KEEP:-exit 1}     # (KEEP=true: on to the next)
 }
 local_lib() {
     local X=$S/$XZ/src/liblzma a=aarch64; W=64 NOSEH=; [ $1 = arm64 ] || a=arm W=32 NOSEH="-DSQLITE_OMIT_SEH -DDONT_USE_SEH"     # (clang has no __try for 32-bit ARM)
@@ -46,18 +46,17 @@ local_lib() {
     cc_all $O/obj/ffi "$B $f" $S/$FFI/src/{prep_cif,types,$a/ffi}.c; cc_all $O/obj/ffi-s "-w $f" $s; rm -f $O/lib/ffi.lib; "$AR4" rcs $O/lib/ffi.lib $O/obj/ffi/*.obj $O/obj/ffi-s/*.obj
 }
 for port in "${@:-arm32 arm64}"; do for port in $port; do
-    nt4arch $port; O=out/$port; A=$O/Python39; rm -rf $A/{include,libs}; mkdir -p $O/obj $O/lib $A/DLLs; armrt $O
+    nt4arch $port; O=out/$port; A=$O/Python39; rm -rf $A/{include,libs}; mkdir -p $O/obj $O/lib $A/DLLs
     PF="$B -DPY3_DLLNAME=L\"python3\" -I$P/PC -I$P/Include -I$P/Include/internal"
-    cc_all $O/obj/compat "-O2 -I$H/../common/xp -w" ../common/xp/{xpcompat,c99}.c; archive $O/lib/compat.lib $O/obj/compat
     cc_all $O/obj/pyxp "$B" src/pyxp.c; archive $O/lib/pyxp.lib $O/obj/pyxp
     cc_all $O/obj/z "$B" $S/$Z/{adler32,compress,crc32,deflate,infback,inffast,inflate,inftrees,trees,uncompr,zutil}.c; archive $O/lib/z.lib $O/obj/z
     cc_all $O/obj/dll "-O2 -w" src/dllmain.c
     DEFS=$O/obj/defs; mkdir -p $DEFS; cp $NT4/imports/xp-${NT4_ARCH#xp-}/*.def $DEFS/
     implib rpcrt4 UuidCreateSequential; implib crypt32 CertOpenStore CertCloseStore CertEnumCertificatesInStore CertEnumCRLsInStore CertGetEnhancedKeyUsage CertFreeCertificateContext CertFreeCRLContext CertAddStoreToCollection CertOpenSystemStoreW CertDuplicateCertificateContext CertFindCertificateInStore CertGetCertificateContextProperty
-    SYS="-L$O/lib $O/lib/pyxp.lib $O/lib/compat.lib -lws2_32 -ladvapi32 -luser32 -lshell32 -lversion -lole32"
+    SYS="-L$O/lib $O/lib/pyxp.lib -lws2_32 -ladvapi32 -luser32 -lshell32 -lversion -lole32"
     # python39.dll, and python3.dll, which hands on to it
     cc_all $O/obj/core "$PF -DPy_BUILD_CORE -DPy_BUILD_CORE_BUILTIN -DPy_ENABLE_SHARED -D_USRDLL -DMS_DLL_ID=\"3.9\" -D_Py_HAVE_ZLIB -DPLATLIBDIR=\"lib\" -I$P/Python -I$S/$Z" $(vcx pythoncore)
-    link_exe $A/python39.dll -Xlinker -implib:$O/lib/python39.lib -Xlinker -dll $ARMRT $O/obj/dll/src_dllmain.obj $O/obj/core/*.obj $O/lib/z.lib $SYS
+    link_exe $A/python39.dll -Xlinker -implib:$O/lib/python39.lib -Xlinker -dll $O/obj/dll/src_dllmain.obj $O/obj/core/*.obj $O/lib/z.lib $SYS
     exports $A/python39.dll python39
     # the libraries of the modules
     mkdir -p $O/obj/ffi-inc; local_lib $port; [ -f $O/lib/ssl.lib ] || SSL=$SSL ./ssl.sh $port
@@ -82,14 +81,14 @@ for port in "${@:-arm32 arm64}"; do for port in $port; do
         (cd $P/PC; "$NT4_RC" /nologo /C 1252 /I. /I../Include /I"$(SDK=${PIXP_SDK:-$(sed -n "s/^PIXP_SDK=//p" $NT4/nt4.env)}; echo ${SDK:-$NT4/target/pixp-sdk})/inc" "/DORIGINAL_FILENAME=\"${r%_*}\"" /DFIELD3=25150 /fo $H/$O/obj/$r.res $H/$O/obj/$r.rc > $H/$O/obj/rc.log 2>&1) || { cat $O/obj/rc.log; exit 1; }
     done
     cc_all $O/obj/exe "$PF -DPy_BUILD_CORE -D_CONSOLE" $P/Programs/python.c src/wmain.c; cc_all $O/obj/exew "$PF -DPIXP_WINMAIN" $P/PC/WinMain.c src/wmain.c
-    link_exe $A/python.exe $ARMRT $O/obj/exe/*.obj $O/obj/python_exe.res $L/python39.lib $SYS -Xlinker -entry:mainCRTStartup
-    link_exe $A/pythonw.exe $ARMRT $O/obj/exew/*.obj $O/obj/pythonw_exe.res $L/python39.lib $SYS; llvm-objcopy-18 --subsystem windows:5.1 $A/pythonw.exe    # (nt4-gcc links for the console)
+    link_exe $A/python.exe $O/obj/exe/*.obj $O/obj/python_exe.res $L/python39.lib $SYS -Xlinker -entry:mainCRTStartup
+    link_exe $A/pythonw.exe $O/obj/exew/*.obj $O/obj/pythonw_exe.res $L/python39.lib $SYS; llvm-objcopy-18 --subsystem windows:5.1 $A/pythonw.exe    # (nt4-gcc links for the console)
     mkdir -p $O/venv     # (the python.exe of a virtual environment, which starts the real one)
     (cd $P/PC; "$NT4_RC" /nologo /C 1252 /I. /I../Include /I../../../../$O/obj /I"$(SDK=${PIXP_SDK:-$(sed -n "s/^PIXP_SDK=//p" $NT4/nt4.env)}; echo ${SDK:-$NT4/target/pixp-sdk})/inc" "/DORIGINAL_FILENAME=\"venvlauncher\"" /DFIELD3=25150 /DPY_ICON /fo $H/$O/obj/venv.res $H/$O/obj/pylauncher.rc > $H/$O/obj/rc.log 2>&1) || { cat $O/obj/rc.log; exit 1; }
     cc_all $O/obj/venv "$PF -D_CONSOLE -DVENV_REDIRECT -DLSTATUS=LONG -DMAXINT=INT_MAX" $P/PC/launcher.c src/wmain.c; cc_all $O/obj/venvw "$PF -D_WINDOWS -DVENV_REDIRECT -DLSTATUS=LONG -DMAXINT=INT_MAX -DPIXP_WINMAIN" $P/PC/launcher.c src/wmain.c
-    link_exe $O/venv/python.exe $ARMRT $O/obj/venv/*.obj $O/obj/venv.res $SYS -Xlinker -entry:mainCRTStartup
-    link_exe $O/venv/pythonw.exe $ARMRT $O/obj/venvw/*.obj $O/obj/venv.res $SYS; llvm-objcopy-18 --subsystem windows:5.1 $O/venv/pythonw.exe    # (nt4-gcc links for the console)
-    "$CC4" -O2 -w -c -o $O/obj/py3.obj $P/PC/python3dll.c; link_exe $A/python3.dll -Xlinker -dll -Xlinker -implib:$O/obj/python3.lib -Xlinker -def:$P/PC/python3.def $ARMRT $O/obj/dll/src_dllmain.obj $O/obj/py3.obj $O/lib/python39.lib
+    link_exe $O/venv/python.exe $O/obj/venv/*.obj $O/obj/venv.res $SYS -Xlinker -entry:mainCRTStartup
+    link_exe $O/venv/pythonw.exe $O/obj/venvw/*.obj $O/obj/venv.res $SYS; llvm-objcopy-18 --subsystem windows:5.1 $O/venv/pythonw.exe    # (nt4-gcc links for the console)
+    "$CC4" -O2 -w -c -o $O/obj/py3.obj $P/PC/python3dll.c; link_exe $A/python3.dll -Xlinker -dll -Xlinker -implib:$O/obj/python3.lib -Xlinker -def:$P/PC/python3.def $O/obj/dll/src_dllmain.obj $O/obj/py3.obj $O/lib/python39.lib
     # the library (without Tk's parts, which are not here), the licences and the certificates
     rm -rf $A/Lib; cp -r $P/Lib $A/; rm -rf $A/Lib/{tkinter,idlelib,turtledemo,turtle.py,lib2to3/tests,test,unittest/test,sqlite3/test,ctypes/test,distutils/tests,distutils/command/*.exe,msilib} $A/python3?*.lib
     cp $O/venv/*.exe $A/Lib/venv/scripts/nt/

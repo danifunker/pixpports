@@ -24,9 +24,3 @@ BOOL xpm_write(HANDLE h, const wchar_t *s, DWORD n, DWORD *w, void *r)
     }
     return TRUE;
 }
-
-/* (the formulas of fdlibm's s_asinh.c, e_acosh.c and e_atanh.c, with log1p by Kahan's) */
-static double l1p(double x) { volatile double u = 1 + x; return u == 1 ? x : log(u) * (x / (u - 1)); }
-double asinh(double x) { double a = fabs(x), r; if (x - x != 0 || x == 0) return x; r = a > 268435456.0 ? log(a) + 0.6931471805599453 : l1p(a + a * a / (1 + sqrt(1 + a * a))); return x < 0 ? -r : r; }
-double acosh(double x) { double t = x - 1; return x < 1 ? sqrt(-1.0) : x > 268435456.0 ? log(x) + 0.6931471805599453 : l1p(t + sqrt(2 * t + t * t)); }
-double atanh(double x) { double a = fabs(x), r = 0.5 * l1p(2 * a / (1 - a)); return x == 0 ? x : x < 0 ? -r : r; }

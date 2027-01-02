@@ -20,19 +20,18 @@ if [ ! -f $S/.ready ]; then
     touch $S/.ready
 fi
 make_list() { sed -e ':a' -e '/\\$/N; s/\\\n//; ta' "$1" | sed -n "s/^$2 *= *//p" | tr -s ' ' '\n' | grep '\.c$'; }   # a list of an automake file
-COMMON="-O2 -DNDEBUG -include $H/src/byteswap.h -include $H/../common/xp/xpcompat.h -I$H/../common/xp -I$H/src -w"
+COMMON="-O2 -DNDEBUG -include $H/src/byteswap.h -include $XPI/xpcompat.h -I$XPI -I$H/src -w"
 INC="-I$S/$MBED/include -I$S/$NGH/lib/includes -I$S/$Z -I$S/$CURL/include"
 for port in "${@:-arm32 arm64}"; do for port in $port; do
     nt4arch $port; O=out/$port; mkdir -p $O/lib $O/curl; rm -f $O/.failed
-    cc_all $O/obj/compat "$COMMON" ../common/xp/xpcompat.c
     cc_all $O/obj/z "$COMMON" $S/$Z/{adler32,compress,crc32,deflate,infback,inffast,inflate,inftrees,trees,uncompr,zutil}.c
     cc_all $O/obj/mbed "$COMMON $INC -DMBEDTLS_TEST_SW_INET_PTON -I$S/$MBED/library" $S/$MBED/library/*.c
     cc_all $O/obj/ngh2 "$COMMON $INC -DNGHTTP2_STATICLIB -DHAVE_TIME_H -DHAVE_GETTICKCOUNT64" $S/$NGH/lib/*.c
-    C="$COMMON $INC -DHAVE_CONFIG_H -DCURL_STATICLIB -DNGHTTP2_STATICLIB -I$S/$CURL/lib -I$S/$CURL/src -DCONF=$(cat src/*.h ../common/xp/*.[ch] | cksum | cut -d" " -f1)"   # config.cksum: a change in src/ compiles all again
-    for l in compat z mbed ngh2; do archive $O/lib/$l.lib $O/obj/$l; done
+    C="$COMMON $INC -DHAVE_CONFIG_H -DCURL_STATICLIB -DNGHTTP2_STATICLIB -I$S/$CURL/lib -I$S/$CURL/src -DCONF=$(cat src/*.h $XPI/*.h | cksum | cut -d" " -f1)"   # config.cksum: a change in src/ compiles all again
+    for l in z mbed ngh2; do archive $O/lib/$l.lib $O/obj/$l; done
     cc_all $O/obj/lib "$C -DBUILDING_LIBCURL" $(find $S/$CURL/lib -name '*.c' | grep -vE 'dllmain|memdebug|amigaos|macos\.c')
     cc_all $O/obj/tool "$C" $(ls $S/$CURL/src/*.c $S/$CURL/src/toolx/*.c | grep -vE 'tool_vms|curlinfo')
     archive $O/lib/curl.lib $O/obj/lib
-    armrt $O; link_exe $O/curl/curl.exe $ARMRT $O/obj/tool/*.obj $O/lib/{curl,mbed,ngh2,z,compat}.lib -lws2_32 -ladvapi32 -luser32
+    link_exe $O/curl/curl.exe $O/obj/tool/*.obj $O/lib/{curl,mbed,ngh2,z}.lib -lws2_32 -ladvapi32 -luser32
     cp out/dl/cacert.pem $O/curl/curl-ca-bundle.crt; cp $S/$CURL/COPYING $O/curl/COPYING.txt; cp README.PIXP.md $O/curl/
 done; done

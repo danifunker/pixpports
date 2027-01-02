@@ -22,7 +22,7 @@ It needs what [`../curl`](../curl/README.PIXP.md) needs, and gcc for a tool that
 ## Changes
 
 None in Aura's own source. `src/` has what its compiler and libraries lack for Windows XP on ARM: definitions (`xpfix.h`,
-`windows.h`), functions of C99 (`c99more.c`), and a start as a Windows program (`main.c`). `embed.py` does the work of `#embed`.
+`windows.h`), and a start as a Windows program (`main.c`); the functions of C99 are in `crt/xp` of ruststdwinnt4. `embed.py` does the work of `#embed`.
 
 ## Tests
 

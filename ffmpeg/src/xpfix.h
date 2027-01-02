@@ -1,4 +1,4 @@
-/* xpfix.h: first in every file of FFmpeg, its assembler's too (what Windows XP lacks comes in with windows.h: common/xp/wrap) */
+/* xpfix.h: first in every file of FFmpeg, its assembler's too (what Windows XP lacks comes in with windows.h: crt/xp/include/wrap of ruststdwinnt4) */
 #ifndef __ASSEMBLER__
 #include <nt4c99.h>
 #include <math99.h>

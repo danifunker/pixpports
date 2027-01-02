@@ -2,8 +2,8 @@
    XP SP1 and its msvcrt.dll (included first in every file; pyxp.c has the functions) */
 #ifndef PIXP_PYXP_H
 #define PIXP_PYXP_H
-#include "../../common/xp/xpcompat.h"
-#include "../../common/xp/math99.h"
+#include <xpcompat.h>
+#include <math99.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -106,6 +106,8 @@ const char *WSAAPI pixp_inet_ntop(int af, const void *in, char *out, size_t n);
 int WSAAPI pixp_inet_pton(int af, const char *in, void *out);
 #define inet_ntop pixp_inet_ntop
 #define inet_pton pixp_inet_pton
+int WSAAPI pixp_getaddrinfo(const char *host, const char *port, const struct addrinfo *hints, struct addrinfo **out);
+#define getaddrinfo pixp_getaddrinfo
 #ifndef IF_NAMESIZE
 #define IF_NAMESIZE 256
 #endif

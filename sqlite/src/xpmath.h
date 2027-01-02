@@ -1,12 +1,12 @@
-/* xpmath.h: msvcrt.dll of PiXPSP1 is wrong at the edges (../common/test/msvcrt-edge.md): atan2 of zeros, the sign of floor's zero, a huge
+/* xpmath.h: msvcrt.dll of PiXPSP1 is wrong at the edges (crt/xp/test/msvcrt-edge.md of ruststdwinnt4): atan2 of zeros, the sign of floor's zero, a huge
    exponent of ldexp, and the tiniest numbers. (sin, cos and tan of more than 2.2e8 stay wrong: NULL in SQL.) */
 #ifndef XPMATH_H
 #define XPMATH_H
-#include "../../common/xp/math99.h"
+#include <math99.h>
 #ifndef signbit
 #define signbit(x) __builtin_signbit(x)
 #endif
-double xpm_atan2(double, double), xpm_floor(double), xpm_ldexp(double, int), xpm_acos(double), xpm_asin(double), acosh(double), asinh(double), atanh(double);
+double xpm_atan2(double, double), xpm_floor(double), xpm_ldexp(double, int), xpm_acos(double), xpm_asin(double);
 #define atan2 xpm_atan2
 #define floor xpm_floor
 #define ldexp xpm_ldexp

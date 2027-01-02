@@ -14,12 +14,12 @@ if [ ! -f $S/.ready ]; then
     touch $S/.ready
 fi
 nt4arch $port; O=$H/out/$port; mkdir -p $O/ff $O/lib
-cc_all $O/obj/compat "-O2 -I$H/../common/xp -w" ../common/xp/{xpcompat,c99}.c; archive $O/lib/xpcompat.lib $O/obj/compat; cp $O/lib/xpcompat.lib $O/lib/bcrypt.lib
+cp $XPLIB $O/lib/bcrypt.lib
 case $port in arm32) A="--arch=arm --cpu=armv7-a" ;; arm64) A="--arch=aarch64" ;; esac
 Z=$(echo $H/../curl/out/src/zlib-*/); cp $H/../curl/out/$port/lib/z.lib $O/lib/z.lib      # (of ../curl)
 cd $O/ff
 [ -f config.h ] || $S/configure --enable-cross-compile --target-os=mingw32 $A --cc="$CC4" --ar="$AR4" --ranlib="$NT4/tools/x86/nt4-ranlib" --nm="${LLVM_NM:-llvm-nm-18}" --disable-stripping --host-cc=gcc \
-    --extra-cflags="-include $H/../ffmpeg/src/xpfix.h -I$H/../common/xp/wrap -I$H/../common/xp -I$Z -w" --extra-ldflags="-L$O/lib" --extra-libs="-lxpcompat -lws2_32 -ladvapi32 -luser32" \
+    --extra-cflags="-include $H/../ffmpeg/src/xpfix.h -I$XPI/wrap -I$XPI -I$Z -w" --extra-ldflags="-L$O/lib" --extra-libs="-lxpcompat -lws2_32 -ladvapi32 -luser32" \
     --disable-debug --disable-doc --disable-programs --disable-schannel --disable-encoder=vorbis --disable-decoder=opus --disable-encoder=opus --disable-decoder=libaom_av1 --disable-bsfs --enable-bsf=vp9_superframe \
     --disable-devices --disable-avdevice --disable-avfilter --disable-filters --disable-protocol=concat --disable-muxers --enable-muxer=avi,mp4,mov,matroska,mpegts,asf,ogg,wav,mp3 --disable-d3d11va --disable-dxva2 --disable-mediafoundation \
     --enable-w32threads --disable-bzlib --enable-zlib --disable-lzma --disable-iconv --enable-decoder=opus > $O/ff.log 2>&1 || { tail -20 $O/ff.log; exit 1; }

@@ -2,10 +2,6 @@
 #include "xpvlc.h"
 #include <stdlib.h>
 #include <math.h>
-float strtof(const char *s, char **end) { return (float)strtod(s, end); }
-long lroundf(float x) { return (long)(x < 0 ? ceil(x - 0.5) : floor(x + 0.5)); }
-long long llroundf(float x) { return (long long)(x < 0 ? ceil(x - 0.5) : floor(x + 0.5)); }
-wchar_t *wmemchr(const wchar_t *s, wchar_t c, size_t n) { for (; n; n--, s++) if (*s == c) return (wchar_t *)s; return NULL; }
 int snwprintf(wchar_t *out, size_t n, const wchar_t *fmt, ...)      /* (always ended; the length, or -1 if it did not fit) */
 {
     va_list a; int r;
@@ -14,7 +10,6 @@ int snwprintf(wchar_t *out, size_t n, const wchar_t *fmt, ...)      /* (always e
 }
 typedef struct { long long quot, rem; } lldiv_t;
 lldiv_t lldiv(long long a, long long b) { lldiv_t r; r.quot = a / b; r.rem = a % b; return r; }
-long lround(double x) { return (long)(x < 0 ? ceil(x - 0.5) : floor(x + 0.5)); }
 /* (Windows 7's sensors, for pictures that follow the turning of a tablet) */
 #include <windows.h>
 void *HookWindowsSensors(void *vd, HWND w) { (void)vd; (void)w; return NULL; }

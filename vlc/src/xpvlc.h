@@ -17,13 +17,7 @@ typedef int mode_t;
 #ifdef __cplusplus
 extern "C" {
 #endif
-size_t strnlen(const char *s, size_t n);
 #ifndef __cplusplus
-float strtof(const char *s, char **end);
-long lround(double x);
-long lroundf(float x);
-long long llroundf(float x);
-wchar_t *wmemchr(const wchar_t *s, wchar_t c, size_t n);
 #endif
 int snwprintf(wchar_t *out, size_t n, const wchar_t *fmt, ...);
 #ifdef __cplusplus

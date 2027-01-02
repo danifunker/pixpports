@@ -24,7 +24,7 @@ fi
 not() { grep -vE "/($1)\.c$"; }
 UNUSED=$(sed -n '/^set(AURA_MBEDTLS_UNUSED/,/)/p' $S/third_party/mbedtls.cmake | tr -d ')' | sed 's/set(AURA_MBEDTLS_UNUSED//' | tr -s ' \n' '|' | sed 's/^|//; s/|$//')
 LONG='fontset|sfnt|fontpage|fontindex|fontalias|fallback|fontvar|colr|gsub|text'; LONGB='browser|history|bookmarks|prefs|downloads|favicon|bench|script_hints|script_cache'
-COMMON="-O2 -DNDEBUG -include $H/src/xpfix.h -I$H/src -I$H/../common/xp -w -ffp-contract=off"
+COMMON="-O2 -DNDEBUG -include $H/src/xpfix.h -I$H/src -I$XPI -w -ffp-contract=off"
 MI="-I$S/third_party/mbedtls-config -I$M/include -I$P/include -I$P/drivers/builtin/include -DAURA_MBEDTLS_SERVER"
 MP="-I$M/library -I$P/core -I$P/dispatch -I$P/extras -I$P/platform -I$P/utilities -I$P/drivers/builtin/src"
 for port in "${@:-arm32 arm64}"; do for port in $port; do
@@ -37,10 +37,10 @@ for port in "${@:-arm32 arm64}"; do for port in $port; do
     cc_all $O/obj/long "$E -DAU_HEAP_ZONE=1" $L; cc_all $O/obj/inherit "$E -DAU_HEAP_ZONE_INHERIT" $I
     cc_all $O/obj/engine "$E" $(echo "$ALL" | grep -vxF "$L" | grep -vxF "$I")
     cc_all $O/obj/win "$E -I$W -DAU_HEAP_ZONE=1" $(ls $W/*.c | not posix_win) $S/src/platform/posix/fontdir_posix.c
-    cc_all $O/obj/compat "$COMMON" $(ls src/*.c ../common/xp/c99.c 2> /dev/null)
+    cc_all $O/obj/compat "$COMMON" src/main.c
     for l in qjs mbed long inherit engine compat; do archive $O/lib/$l.lib $O/obj/$l; done
     "$NT4_RC" -no-preprocess -fo $O/obj/aura.res $G/aura.rc > $O/rc.log 2>&1 || { cat $O/rc.log; exit 1; }
-    armrt $O; link_exe $O/Aura/Aura.exe $ARMRT $O/obj/win/*.obj $O/obj/aura.res $O/lib/{engine,long,inherit,qjs,mbed,compat}.lib -lwsock32 -lcomctl32 -lcomdlg32 -lshell32 -lgdi32 -luser32 -ladvapi32 -Xlinker -stack:2097152
+    link_exe $O/Aura/Aura.exe $O/obj/win/*.obj $O/obj/aura.res $O/lib/{engine,long,inherit,qjs,mbed,compat}.lib -lwsock32 -lcomctl32 -lcomdlg32 -lshell32 -lgdi32 -luser32 -ladvapi32 -Xlinker -stack:2097152
     llvm-objcopy-18 --subsystem windows:5.1 $O/Aura/Aura.exe    # (nt4-gcc links for the console)
     rm -rf $O/Aura/assets; mkdir -p $O/Aura/assets; cp -r $S/assets/fonts $S/assets/net $O/Aura/assets/; cp $S/LICENSE $O/Aura/COPYING.txt; cp README.PIXP.md $O/Aura/
 done; done

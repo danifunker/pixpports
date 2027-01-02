@@ -8,16 +8,9 @@
 #include <time.h>
 #include <float.h>
 #include <string.h>
-long long _ftelli64(FILE *f);
-int _fseeki64(FILE *f, long long at, int from);
-int _chsize_s(int fd, long long size);
-time_t _mkgmtime(struct tm *t);
-size_t strnlen(const char *s, size_t n);
-#include "math99.h"
+#include <xpcrt.h>
+#include <math99.h>
 #include <limits.h>
-double log1p(double x), expm1(double x), cbrt(double x), asinh(double x), acosh(double x), atanh(double x);
-long lrint(double x);
-float cbrtf(float x), strtof(const char *s, char **end);
 #define signbit(x) __builtin_signbit((double)(x))
 #undef OVERFLOW   /* (math.h's, for matherr) */
 #undef UNDERFLOW

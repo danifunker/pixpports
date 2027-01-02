@@ -16,9 +16,9 @@ It has Mbed TLS 3.6.8, nghttp2 1.72.0 and zlib 1.3.1. Licences: `licenses/`.
 It needs [ruststdwinnt4](https://github.com/danifunker/ruststdwinnt4) beside this repository (its `tools/x86/nt4-gcc`: clang with
 the headers of Windows XP), and clang 18. The sources are fetched once, each checked by its SHA-256.
 
-`../common` has what this and the other programs made so share: `nt4cc.sh`, the build itself; `xp/xpcompat.c`, functions of
-later Windows that XP has not (slim locks, condition variables, one-time initialisation); `xp/c99.c`, mathematics
-msvcrt.dll has not; `test/`, their tests.
+`../common/nt4cc.sh` is the build that this and the other programs made so share. What Windows XP lacks for more than one of them
+(slim locks, condition variables, newer C functions, mathematics) is in
+[`crt/xp`](https://github.com/danifunker/ruststdwinnt4/tree/main/crt/xp) of ruststdwinnt4, with its tests.
 
 ## Runs
 

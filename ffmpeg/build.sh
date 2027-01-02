@@ -13,18 +13,16 @@ if [ ! -f $S/.ready ]; then
 fi
 for port in "${@:-arm32 arm64}"; do for port in $port; do
     nt4arch $port; O=$H/out/$port; mkdir -p $O/obj $O/lib $O/ffmpeg; C=$H/../curl/out
-    cc_all $O/obj/compat "-O2 -I$H/../common/xp -w" ../common/xp/{xpcompat,c99}.c; armrt $O/obj/compat
-    [ -z "$(find $O/obj/compat -name '*.obj' -newer $O/lib/xpcompat.lib 2>&1)" ] || { rm -f $O/lib/xpcompat.lib; "$AR4" cr $O/lib/xpcompat.lib $O/obj/compat/*.obj; }
-    cp $O/lib/xpcompat.lib $O/lib/bcrypt.lib; cp $C/$port/lib/z.lib $O/lib/z.lib; for l in mbedtls mbedx509 mbedcrypto; do cp $C/$port/lib/mbed.lib $O/lib/$l.lib; done
+    cp $XPLIB $O/lib/bcrypt.lib; cp $C/$port/lib/z.lib $O/lib/z.lib; for l in mbedtls mbedx509 mbedcrypto; do cp $C/$port/lib/mbed.lib $O/lib/$l.lib; done
     case $port in arm32) A="--arch=arm --cpu=armv7-a" ;; arm64) A="--arch=aarch64" ;; esac
     cd $O/obj
     [ -f config.h ] || $S/configure --enable-cross-compile --target-os=mingw32 $A --cc="$CC4" --ar="$AR4" --ranlib="$NT4/tools/x86/nt4-ranlib" --nm="${LLVM_NM:-llvm-nm-18}" --disable-stripping --host-cc=gcc \
-        --extra-cflags="-include $H/src/xpfix.h -I$H/../common/xp/wrap -I$H/../common/xp -I$(echo $C/src/zlib-*) -I$(echo $C/src/mbedtls-*)/include -w" \
+        --extra-cflags="-include $H/src/xpfix.h -I$XPI/wrap -I$XPI -I$(echo $C/src/zlib-*) -I$(echo $C/src/mbedtls-*)/include -w" \
         --extra-ldflags="-L$O/lib" --extra-libs="-lxpcompat -lws2_32 -ladvapi32 -luser32" \
         --disable-debug --disable-doc --disable-schannel --enable-zlib --enable-version3 --enable-mbedtls --enable-w32threads --disable-ffplay > $O/configure.log 2>&1 || { tail -20 $O/configure.log; exit 1; }
     # (what "ffmpeg -version" shows, without the folders of this machine)
     grep -q 'CONFIGURATION "pixpports' config.h || sed -i 's/^#define FFMPEG_CONFIGURATION .*/#define FFMPEG_CONFIGURATION "pixpports, for Windows XP SP1: --enable-version3 --enable-mbedtls --enable-zlib"/' config.h
-    for e in ffmpeg ffprobe; do [ $e.exe -nt $O/lib/xpcompat.lib ] || rm -f $e.exe ${e}_g.exe; done    # (its makefiles do not see that library)
+    for e in ffmpeg ffprobe; do [ $e.exe -nt $XPLIB ] || rm -f $e.exe ${e}_g.exe; done    # (its makefiles do not see that library)
     make -k -j ${CJ:-8} > $O/make.log 2>&1 || { grep -E "error|\*\*\*" $O/make.log | head -${ERRS:-30}; exit 1; }
     cd "$H"
     for e in ffmpeg ffprobe; do

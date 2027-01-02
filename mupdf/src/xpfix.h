@@ -8,11 +8,7 @@
 #include <time.h>
 #include <float.h>
 #include <string.h>
-long long _ftelli64(FILE *f);
-int _fseeki64(FILE *f, long long at, int from);
-int _chsize_s(int fd, long long size);
-time_t _mkgmtime(struct tm *t);
-size_t strnlen(const char *s, size_t n);
+#include <xpcrt.h>
 #ifndef FP_ZERO         /* C99's fpclassify, which msvcrt.dll has as _fpclass */
 #define FP_NAN 0
 #define FP_INFINITE 1

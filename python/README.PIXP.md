@@ -35,7 +35,8 @@ The sources are fetched once and checked.
   `ConnectEx`; `subprocess`, without lists of
   handles to inherit, starts one program at a time so that none gets the pipes of another.
 - `patches/02-libffi-windows-arm64.diff`: calls and callbacks for this compiler.
-- `src/`: `pyxp.h` and `pyxp.c` (functions of newer Windows and C libraries, and four of mathematics that PiXPSP1 gets wrong at the edges), `ffi_arm.S` (libffi's assembly for 32-bit
+- `src/`: `pyxp.h` and `pyxp.c` (functions of newer Windows and C libraries; `getaddrinfo` without the IPv6 answers that XP gives even where
+  IPv6 is not installed, with which `python -m http.server` could not start; and four of mathematics that PiXPSP1 gets wrong at the edges), `ffi_arm.S` (libffi's assembly for 32-bit
   ARM), the starts of the programs.
 
 

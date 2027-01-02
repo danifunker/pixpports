@@ -5,8 +5,8 @@ set -euo pipefail
 H="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; cd "$H"; . ../common/nt4cc.sh; port=$1; nt4arch $port; O=$H/out/$port; P=$O/pre
 mkdir -p $O/lib $P/lib/pkgconfig; export PATH=$NT4/tools/x86/bin:$PATH
 case $port in arm32) HOST=arm-w64-mingw32 ;; arm64) HOST=aarch64-w64-mingw32 ;; esac
-cc_all $O/obj/compat "-O2 -I$H/../common/xp -w" ../common/xp/{xpcompat,c99}.c; archive $O/lib/xpcompat.lib $O/obj/compat; cp $O/lib/xpcompat.lib $O/lib/bcrypt.lib; cp $NT4/target/crt/$NT4_ARCH/nt4c99.lib $O/lib/
-B="-O2 -w -fmacro-prefix-map=$H/out/src/= -include $H/src/fzlibs.h -I$H/../common/xp/wrap -I$H/../common/xp"
+cp $XPLIB $O/lib/xpcompat.lib; cp $XPLIB $O/lib/bcrypt.lib; cp $NT4/target/crt/$NT4_ARCH/nt4c99.lib $O/lib/
+B="-O2 -w -fmacro-prefix-map=$H/out/src/= -include $H/src/fzlibs.h -I$XPI/wrap -I$XPI"
 conf() { # DIRECTORY ARGUMENTS...: out-of-tree configure, make, make install (into out/<port>/pre)
     local n=$1 d=$O/b/$1; shift; mkdir -p $d; [ ! -f $d/.done ] || return 0
     (cd $d; [ -f config.status ] || $H/out/src/$n/configure --host=$HOST --build=x86_64-pc-linux-gnu --prefix=$P --libdir=$P/lib --enable-static --disable-shared \

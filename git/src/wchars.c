@@ -2,7 +2,7 @@
 #include <windows.h>
 #include <stdlib.h>
 #include <string.h>
-wchar_t *wmemchr(const wchar_t *s, wchar_t c, size_t n) { for (; n; n--, s++) if (*s == c) return (wchar_t *)s; return NULL; }
+wchar_t *wmemchr(const wchar_t *s, wchar_t c, size_t n);
 size_t wcrtomb(char *out, wchar_t c, void *state)
 {
     char b[8]; int n;

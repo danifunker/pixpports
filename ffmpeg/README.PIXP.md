@@ -19,7 +19,7 @@ It needs what [`../curl`](../curl/README.PIXP.md) needs. The source is fetched o
 
 ## Changes
 
-`patches/01-windows-xp.diff`: a function called `close`, which the headers here have taken. `src/xpfix.h` and `../common/xp`:
+`patches/01-windows-xp.diff`: a function called `close`, which the headers here have taken. `src/xpfix.h` and `crt/xp` of ruststdwinnt4:
 functions and definitions of later Windows and of C99.
 
 ## Runs

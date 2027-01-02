@@ -28,7 +28,7 @@ It needs what [`../curl`](../curl/README.PIXP.md) needs. The source is fetched o
 | `patches/06-vi-status-line.diff` | a file with a long path pushed the first line out of `vi`'s window |
 | `-Os` in place of `-Oz` | with `-Oz` clang 18 makes wrong stack frames for 32-bit ARM Windows |
 | `src/mingwex.c`, `getopt.c` and headers | what MinGW's library has and XP's has not: files are binary, wildcards are expanded, a few functions |
-| `../common/xp/setjmp.h` | on ARM64 a jump back over several functions ended the program |
+| `crt/xp/include/setjmp.h` of ruststdwinnt4 | on ARM64 a jump back over several functions ended the program |
 | options | off: the UTF-8 manifest (Windows 10), `drop` and `su` (Vista), TLS and hashes by Windows, whose own of XP are too old; BusyBox has its own |
 
 `wget` over https does not check certificates: use curl where that matters.
