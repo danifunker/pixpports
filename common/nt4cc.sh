@@ -31,12 +31,12 @@ cc_all() {  # OBJDIR FLAGS SOURCE...
 # ARMRT: nothing for arm64; for arm32 an object with the helpers of armrt.c, for link_exe
 armrt() { ARMRT=; [ $NT4_ARCH != xp-arm ] || { ARMRT=$1/armrt.obj; "$CC4" -c -O2 -w -o $ARMRT "$(dirname "${BASH_SOURCE[0]}")/armrt.c"; }; }
 archive() { rm -f "$1"; "$AR4" rcs "$1" "$2"/*.obj; }
-link_exe() { # EXE OBJECTS LIBRARIES...
+link_exe() { # EXE OBJECTS LIBRARIES...   (DEFS: a directory with what each DLL has, if it is not the tools' own)
     [ -z "${FAILED:-}" ] || { echo "not linked: $1"; exit 1; }
     "$CC4" -o "$@" -Xlinker -nodefaultlib:uuid.lib 2> "$1.log" || { echo "LINK FAIL $1"; grep -oE "undefined symbol: .*|error: .*" "$1.log" | sort -u | head -${LERRS:-40}; exit 1; }
     rm -f "$1.log" "${1%.exe}.lib"
     local a=arm64; [ $NT4_ARCH = xp-arm64 ] || a=arm
-    python3 "$NT4/tools/peinfo.py" "$1" --defs "$NT4/imports/xp-$a" --system "Windows XP SP1" --max-version 5.1 > "$1.pe" 2>&1 || { grep ERROR "$1.pe"; exit 1; }
+    python3 "$NT4/tools/peinfo.py" "$1" --defs "${DEFS:-$NT4/imports/xp-$a}" --system "Windows XP SP1" --max-version 5.1 > "$1.pe" 2>&1 || { grep ERROR "$1.pe"; exit 1; }
     rm -f "$1.pe"; echo "OK   $(stat -c %s "$1") bytes, $1"
 }
 NT4_RC=${NT4_RC:-$(command -v llvm-rc llvm-rc-18 || echo /usr/lib/llvm-18/bin/llvm-rc)}

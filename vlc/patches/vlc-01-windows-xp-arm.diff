@@ -1,0 +1,68 @@
+--- a/include/vlc/libvlc_media.h
++++ b/include/vlc/libvlc_media.h
+@@ -30,7 +30,7 @@
+ extern "C" {
+ # endif
+ 
+-#if defined(_MSC_VER)
++#if defined(_MSC_VER) && !defined(PIXP_XPVLC_H)
+ #include <basetsd.h>
+ typedef SSIZE_T ssize_t;
+ #endif
+--- a/modules/video_output/win32/common.c
++++ b/modules/video_output/win32/common.c
+@@ -51,7 +51,11 @@
+ # include <dxgidebug.h>
+ #endif
+ 
++#ifndef PIXP_XPVLC_H     /* (Windows XP has no thumbnails in its taskbar) */
+ static void CommonChangeThumbnailClip(vout_display_t *, bool show);
++#else
++#define CommonChangeThumbnailClip(vd, show) ((void)0)
++#endif
+ #if !VLC_WINSTORE_APP
+ static int  CommonControlSetFullscreen(vout_display_t *, bool is_fullscreen);
+ 
+@@ -507,6 +511,7 @@
+ }
+ 
+ #if !VLC_WINSTORE_APP
++#ifndef PIXP_XPVLC_H
+ /* */
+ static void CommonChangeThumbnailClip(vout_display_t *vd, bool show)
+ {
+@@ -555,6 +560,8 @@
+     CoUninitialize();
+ }
+ 
++#endif
++
+ static int CommonControlSetFullscreen(vout_display_t *vd, bool is_fullscreen)
+ {
+     vout_display_sys_t *sys = vd->sys;
+--- a/modules/video_output/win32/win32touch.h
++++ b/modules/video_output/win32/win32touch.h
+@@ -28,6 +28,17 @@
+ # include "config.h"
+ #endif
+ 
++#ifdef PIXP_XPVLC_H     /* Windows XP has no gestures */
++#include <vlc_common.h>
++typedef struct win32_gesture_sys_t win32_gesture_sys_t;
++#define WM_GESTURE 0x0119
++static inline BOOL InitGestures( HWND hwnd, win32_gesture_sys_t **p_gesture, bool b_isProjected )
++{ (void)hwnd; (void)b_isProjected; *p_gesture = NULL; return FALSE; }
++static inline LRESULT DecodeGesture( vlc_object_t *p_intf, win32_gesture_sys_t *p_gesture,
++        HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam )
++{ (void)p_intf; (void)p_gesture; return DefWindowProc( hWnd, message, wParam, lParam ); }
++static inline void CloseGestures( win32_gesture_sys_t *p_gesture ) { (void)p_gesture; }
++#else
+ #if _WIN32_WINNT < 0x0601 // _WIN32_WINNT_WIN7
+ # undef _WIN32_WINNT
+ # define _WIN32_WINNT _WIN32_WINNT_WIN7
+@@ -83,4 +94,5 @@
+ }
+ #endif
+ 
++#endif /* PIXP_XPVLC_H */
+ #endif

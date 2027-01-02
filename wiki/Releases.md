@@ -5,6 +5,7 @@ Each app has releases of its own; the tag is `<app>-<version>`.
 | Date | App | Release | Licence |
 |---|---|---|---|
 | 2027-01-01 | 7-Zip 26.07 | [7zip-26.07](https://github.com/danifunker/pixpports/releases/tag/7zip-26.07) | LGPL, with the unRAR restriction |
+| 2027-01-01 | Aura 0.10.0 | [aura-0.10.0](https://github.com/danifunker/pixpports/releases/tag/aura-0.10.0) | MIT; QuickJS-ng MIT, Mbed TLS Apache 2.0, fonts mostly OFL |
 | 2027-01-01 | BusyBox (busybox-w32 FRP-6354) | [busybox-FRP-6354](https://github.com/danifunker/pixpports/releases/tag/busybox-FRP-6354) | GPL 2 |
 | 2027-01-01 | curl 8.24.0 | [curl-8.24.0](https://github.com/danifunker/pixpports/releases/tag/curl-8.24.0) | curl (MIT style); Mbed TLS Apache 2.0, nghttp2 MIT, zlib |
 | 2027-01-01 | DOSBox SVN r4494 | [dosbox-r4494](https://github.com/danifunker/pixpports/releases/tag/dosbox-r4494) | GPL 2 or later; SDL 1.2 LGPL 2.1 |
@@ -12,6 +13,8 @@ Each app has releases of its own; the tag is `<app>-<version>`.
 | 2027-01-01 | legcon 0.1.0 | [legcon-0.1.0](https://github.com/danifunker/pixpports/releases/tag/legcon-0.1.0) | AGPL 3 |
 | 2027-01-01 | MuPDF 1.28.7 | [mupdf-1.28.7](https://github.com/danifunker/pixpports/releases/tag/mupdf-1.28.7) | AGPL 3 |
 | 2027-01-01 | Notepad++ 7.9.2 | [npp-7.9.2](https://github.com/danifunker/pixpports/releases/tag/npp-7.9.2) | GPL 2 or later; Scintilla, Boost |
+| 2027-01-01 | Python 3.9.25 | [python-3.9.25](https://github.com/danifunker/pixpports/releases/tag/python-3.9.25) | PSF licence; OpenSSL Apache 2.0, others free |
+| 2027-01-01 | VLC 3.0.22 | [vlc-3.0.22](https://github.com/danifunker/pixpports/releases/tag/vlc-3.0.22) | GPL 2 or later; FFmpeg LGPL 2.1, FreeType, libdvbpsi, zlib |
 
 ## Files
 

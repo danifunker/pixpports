@@ -7,6 +7,7 @@ H = os.path.dirname(os.path.abspath(__file__)); R = H + '/../release/'; URL = 'h
 # app, version, name, what, licence, upstream, installer, date
 APPS = [
  ('7zip', '26.07', '7-Zip 26.07', 'archives: file manager and command line', 'LGPL, with the unRAR restriction', 'https://www.7-zip.org/', 1, '2027-01-01'),
+ ('aura', '0.10.0', 'Aura 0.10.0', 'web browser with its own engine; young, and not reviewed for security', 'MIT; QuickJS-ng MIT, Mbed TLS Apache 2.0, fonts mostly OFL', 'https://github.com/GenSayer/aura', 1, '2027-01-01'),
  ('busybox', 'FRP-6354', 'BusyBox (busybox-w32 FRP-6354)', 'a Unix shell with some 170 tools', 'GPL 2', 'https://github.com/rmyorston/busybox-w32', 0, '2027-01-01'),
  ('curl', '8.24.0', 'curl 8.24.0', 'downloads, with TLS 1.3 and HTTP/2', 'curl (MIT style); Mbed TLS Apache 2.0, nghttp2 MIT, zlib', 'https://curl.se/', 0, '2027-01-01'),
  ('dosbox', 'r4494', 'DOSBox SVN r4494', 'DOS programs and games', 'GPL 2 or later; SDL 1.2 LGPL 2.1', 'https://www.dosbox.com/', 1, '2027-01-01'),
@@ -14,6 +15,8 @@ APPS = [
  ('legcon', '0.1.0', 'legcon 0.1.0', 'files and terminals of other machines: SFTP, FTP, SMB, Gopher and more', 'AGPL 3', 'https://github.com/danifunker/legcon', 1, '2027-01-01'),
  ('mupdf', '1.28.7', 'MuPDF 1.28.7', 'PDF viewer, and mutool', 'AGPL 3', 'https://mupdf.com/', 1, '2027-01-01'),
  ('npp', '7.9.2', 'Notepad++ 7.9.2', 'text editor; the last version for Windows XP', 'GPL 2 or later; Scintilla, Boost', 'https://notepad-plus-plus.org/', 1, '2027-01-01'),
+ ('python', '3.9.25', 'Python 3.9.25', 'the programming language, with OpenSSL 3.5, SQLite and pip; without Tk', 'PSF licence; OpenSSL Apache 2.0, others free', 'https://www.python.org/', 1, '2027-01-01'),
+ ('vlc', '3.0.22', 'VLC 3.0.22', 'video and sound player, with a simple window in place of the Qt one', 'GPL 2 or later; FFmpeg LGPL 2.1, FreeType, libdvbpsi, zlib', 'https://www.videolan.org/vlc/', 1, '2027-01-01'),
 ]
 ELSEWHERE = {'dosbox-r4494-pixpsp1-arm64.zip': 1046152, 'dosbox-r4494-pixpsp1-arm32.zip': 989561}   # (published before package.sh)
 def size(n):

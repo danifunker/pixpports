@@ -1,0 +1,51 @@
+diff -ruN orig/libffi-3.8.3/src/aarch64/sysv.S src/libffi-3.8.3/src/aarch64/sysv.S
+--- orig/libffi-3.8.3/src/aarch64/sysv.S	2026-12-04 08:14:08.000000000 -0500
++++ src/libffi-3.8.3/src/aarch64/sysv.S	2027-01-01 21:12:43.390554844 -0500
+@@ -95,6 +95,18 @@
+    x5 closure
+ */
+ 
++#ifdef _WIN32
++/* a start that never runs: the frame that exceptions in the function called unwind through (as win64_armasm.S) */
++	.p2align 2
++	.def ffi_call_SYSV_fake; .scl 3; .type 32; .endef
++ffi_call_SYSV_fake:
++	.seh_proc ffi_call_SYSV_fake
++	stp	x29, x30, [sp, #-16]!
++	.seh_save_fplr_x 16
++	mov	x29, sp
++	.seh_set_fp
++	.seh_endprologue
++#endif
+ CNAME(ffi_call_SYSV):
+ 	cfi_startproc
+ 	BTI_C
+@@ -122,7 +134,7 @@
+ 
+ 	mov	x9, x2			/* save fn */
+ 	mov	x8, x3			/* install structure return */
+-#ifdef FFI_GO_CLOSURES
++#if defined(FFI_GO_CLOSURES) && !defined(_WIN32)	/* (x18 is the TEB) */
+ 	mov	x18, x5			/* install static chain */
+ #endif
+ 	stp	x3, x4, [x29, #16]	/* save rvalue and flags */
+@@ -165,7 +177,9 @@
+ 	   For integer data, note that we're storing into ffi_arg
+ 	   and therefore we want to extend to 64 bits; these types
+ 	   have two consecutive entries allocated for them.  */
++#ifndef _WIN32	/* (not needed by the table; with it the length is not known to .seh_proc) */
+ 	.align	4
++#endif
+ 0:	BTI_J				/* VOID */
+ 	b 99f
+ 	nop 
+@@ -301,6 +315,9 @@
+ 	ret
+ 
+ 	cfi_endproc
++#ifdef _WIN32
++	.seh_endproc
++#endif
+ 
+ 	.globl	CNAME(ffi_call_SYSV)
+ 	FFI_HIDDEN(CNAME(ffi_call_SYSV))

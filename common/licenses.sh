@@ -25,6 +25,26 @@ mupdf)
     one mujs "MuJS: ISC" $T/mujs/COPYING; one droid-font "Droid Sans Fallback: Apache 2.0" $T/gumbo-parser/COPYING
     one zlib "zlib: zlib licence" $T/zlib/LICENSE; one noto-fonts "Noto fonts: SIL Open Font License" $M/resources/fonts/noto/COPYING
     say "" "The fonts of URW++ (the 14 of PDF) are under the GNU Affero GPL 3 too, with its exception for documents." ;;
+aura)
+    A="$R"/aura/out/src/aura; F=$A/assets/fonts
+    one aura "Aura 0.10.0: MIT" $A/LICENSE; one quickjs-ng "QuickJS-ng: MIT" $A/third_party/quickjs/LICENSE
+    one mbedtls "Mbed TLS 4: Apache 2.0 or GPL 2 or later" $A/third_party/mbedtls/LICENSE
+    one liberation "Liberation fonts, here Aura Sans, Serif and Mono: SIL Open Font License" $F/liberation/LICENSE
+    one inter "Inter: SIL Open Font License" $F/inter/LICENSE.txt; one dejavu "DejaVu Sans: Bitstream Vera licence" $F/dejavu/LICENSE
+    one noto-emoji "Noto Emoji: SIL Open Font License" $F/notoemoji/OFL.txt; one noto-sans-cjk "Noto Sans SC and KR: SIL Open Font License" $F/notosanscjk/OFL.txt
+    one twemoji "Twemoji Mozilla: Apache 2.0, pictures CC BY 4.0" $F/twemoji/LICENSE.md; one twemoji-attribution "Twemoji: whose pictures they are" $F/twemoji/ATTRIBUTION.txt
+    say "" "assets/net/aura-roots.bin is made from Mozilla's list of certificate authorities: Mozilla Public License 2.0," "https://www.mozilla.org/MPL/2.0/" ;;
+python)
+    P="$R"/python/out/src; one python "Python 3.9.25: PSF licence, and what its parts are under" $P/Python-3.9.25/LICENSE
+    one openssl "OpenSSL 3.5.10: Apache 2.0" "$R"/python/out/$PORT/ssl/LICENSE.txt; one xz "liblzma 5.8.5: 0BSD" $P/xz-5.8.5/COPYING
+    one bzip2 "bzip2 1.0.8: BSD style" $P/bzip2-1.0.8/LICENSE; one libffi "libffi 3.8.3: MIT" $P/libffi-3.8.3/LICENSE; one zlib "zlib 1.3.1: zlib licence" $P/zlib-1.3.1/LICENSE
+    say "" "SQLite 3.55.0 is in the public domain: https://www.sqlite.org/copyright.html" "pip and setuptools, in Lib\\ensurepip: MIT, in their wheels"
+    say "cacert.pem is Mozilla's list of certificate authorities, from curl.se/ca: Mozilla Public License 2.0," "https://www.mozilla.org/MPL/2.0/" ;;
+vlc)
+    V="$R"/vlc/out/src; one vlc "VLC 3.0.22: GPL 2 or later" $V/vlc-3.0.22/COPYING; one libvlc "libvlc, libvlccore and many plugins: LGPL 2.1 or later" $V/vlc-3.0.22/COPYING.LIB
+    one ffmpeg "FFmpeg 4.4.5, as built here: LGPL 2.1 or later" "$R"/vlc/out/ffsrc/ffmpeg-4.4.5/COPYING.LGPLv2.1; one libdvbpsi "libdvbpsi 1.3.3: LGPL 2.1 or later" $V/libdvbpsi-1.3.3/COPYING
+    one freetype "FreeType 2.13.1: FreeType licence or GPL 2; here GPL 2" $V/freetype-2.13.1/docs/GPLv2.TXT; one zlib "zlib 1.3.1: zlib licence" "$(echo $C/zlib-*/LICENSE)"
+    say "" "VLC and its cone are trade marks of VideoLAN. This is an unofficial build." ;;
 busybox) one busybox "BusyBox, busybox-w32: GPL 2" "$(echo "$R"/busybox/out/$PORT/src/*/LICENSE)" ;;
 legcon)
     one legcon "legcon: GNU Affero GPL 3" "$R"/common/agpl-3.0.txt

@@ -26,8 +26,11 @@ Windows XP tree.
 | `busybox/` | busybox-w32 FRP-6354: a Unix shell and some 170 tools in one program. See [`busybox/README.PIXP.md`](busybox/README.PIXP.md). | GPL 2 | runs in the emulator on both ports |
 | `mupdf/` | MuPDF 1.28.7: a viewer of PDF files and `mutool`, with an installer. See [`mupdf/README.PIXP.md`](mupdf/README.PIXP.md). | AGPL 3 | runs in the emulator on both ports |
 | `legcon/` | legcon 0.1.0: files and terminals of other machines (SFTP, FTP, SMB, Gopher and more), with an installer. See [`legcon/README.PIXP.md`](legcon/README.PIXP.md). | AGPL 3 | runs in the emulator on both ports |
-| `common/` | What those five share: the build with clang, functions XP has not got, their tests, the licences of every download (`licenses.sh`) and the packages of a release (`package.sh`). | | |
-| `nsis/` | NSIS 3.12 making installers for both ports: those of Notepad++, DOSBox, MuPDF and legcon. See [`nsis/README.PIXP.md`](nsis/README.PIXP.md). | zlib, CPL | the installers run in the emulator on both ports |
+| `aura/` | Aura 0.10.0: a web browser with its own engine, with an installer. See [`aura/README.PIXP.md`](aura/README.PIXP.md). | MIT | runs in the emulator on both ports |
+| `python/` | Python 3.9.25 with OpenSSL 3.5, SQLite and pip, with an installer. See [`python/README.PIXP.md`](python/README.PIXP.md). | PSF licence | runs in the emulator on both ports |
+| `vlc/` | VLC 3.0.22, with a window of its own in place of the Qt one, and an installer. See [`vlc/README.PIXP.md`](vlc/README.PIXP.md). | GPL 2 or later | runs in the emulator on both ports |
+| `common/` | What these from `curl/` on share: the build with clang, functions XP has not got, their tests, the licences of every download (`licenses.sh`) and the packages of a release (`package.sh`). | | |
+| `nsis/` | NSIS 3.12 making installers for both ports: those of Notepad++, DOSBox, MuPDF, legcon, Aura, Python and VLC. See [`nsis/README.PIXP.md`](nsis/README.PIXP.md). | zlib, CPL | the installers run in the emulator on both ports |
 | `wincdemu/` | WinCDEmu 4.1, the virtual CD/DVD drive: the patches and build scripts of its port (the sources stay in sysprogs' repositories). Built by PiXPSP1's `apps/wincdemu.sh`, not by `build.sh`. See [`wincdemu/README.md`](wincdemu/README.md). | LGPL | builds for both ports; installs on ARM64 in the emulator |
 
 ## Downloads

@@ -1,0 +1,7 @@
+// type_traits, new: as much of the C++ library as VLC's own C++ files use (nt4-gcc has none)
+#pragma once
+namespace std {
+template <bool B, class T = void> struct enable_if {};
+template <class T> struct enable_if<true, T> { typedef T type; };
+template <class T> struct is_integral { static const bool value = __is_integral(T); };
+}
