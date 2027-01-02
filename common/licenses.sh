@@ -59,7 +59,7 @@ git)
     G="$R"/git/out; one git "Git 2.98.0: GPL 2" $G/$PORT/src/git-2.98.0/COPYING; one busybox "BusyBox (sh.exe, bash.exe, busybox.exe): GPL 2" "$R"/busybox/out/$PORT/busybox/LICENSE.txt
     one putty "plink, pscp, Pageant and PuTTYgen, of PuTTY 0.83: MIT" $G/putty/LICENCE; one curl "curl 8.24.0: curl licence (MIT style)" "$(echo $C/curl-*/COPYING)"; net; one nghttp2 "nghttp2 1.72.0: MIT" "$(echo $C/nghttp2-*/COPYING)"
     say "" "curl-ca-bundle.crt is Mozilla's list of certificate authorities, from curl.se/ca: Mozilla Public License 2.0," "https://www.mozilla.org/MPL/2.0/" ;;
-pixmon) one pixmon "PixMon 1.0: MIT, with the notice of openprocmon" "$R"/pixmon/LICENSE.txt ;;
+pixpmon) one pixpmon "PiXPMon 1.0: MIT, with the notice of openprocmon" "$R"/pixpmon/LICENSE.txt ;;
 filezilla)
     F="$R"/filezilla/out/src; one filezilla "FileZilla 3.9.0.5: GPL 2 or later" $F/filezilla/COPYING; one putty "fzsftp and fzputtygen, of FileZilla 3.39.0, from PuTTY: MIT" $F/filezilla/src/putty/COPYING
     one wxwidgets "wxWidgets 3.0.5: wxWindows licence" $F/wxWidgets-3.0.5/docs/licence.txt; one lgpl-2.1 "GnuTLS 3.8.9, and libidn 1.42: LGPL 2.1 or later" $F/gnutls-3.8.9/COPYING.LESSERv2

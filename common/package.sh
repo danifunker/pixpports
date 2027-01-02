@@ -35,7 +35,7 @@ frhed 1.0.25 frhed/out/@/frhed
 prochacker 2.39 prochacker/out/@/ProcessHacker
 filezilla 3.9.0.5 filezilla/out/@/FileZilla
 git 2.98.0 git/out/@/Git
-pixmon 1.0 pixmon/out/@/pixmon
+pixpmon 1.0 pixpmon/out/@/pixpmon
 LIST
 # the sources: what was fetched, and the directories of the port as they are in git (or would be)
 src() { # APP VERSION DIRECTORIES -- FILES
@@ -68,7 +68,7 @@ gitsrc frhed frhed/out/dl/frhed HEAD frhed; src frhed 1.0.25 frhed $MSC -- "$T/f
 gitsrc prochacker prochacker/out/dl/systeminformer HEAD processhacker-2.39; src prochacker 2.39 prochacker $MSC -- "$T/processhacker-2.39.tar.gz"
 src filezilla 3.9.0.5 filezilla sqlite $MSC -- filezilla/out/dl/*.tar.* sqlite/out/dl/*.*
 src git 2.98.0 git busybox curl nsis/scripts -- git/out/dl/*.tar.* busybox/out/dl/*.tar.gz $CD/curl-*.tar.xz $CD/mbedtls-*.tar.bz2 $CD/nghttp2-*.tar.xz $CD/zlib-*.tar.xz $CD/cacert.pem
-src pixmon 1.0 pixmon nsis/scripts --
+src pixpmon 1.0 pixpmon nsis/scripts --
 ! want 7zip || { cp 7zip/out/7z2607-pixpsp1-arm32.exe "$O/7zip-26.07-pixpsp1-arm32-setup.exe"; cp 7zip/out/7z2607-pixpsp1-arm64.exe "$O/7zip-26.07-pixpsp1-arm64-setup.exe"; }
 APPS="$*" nsis/make-installers.sh > /dev/null; for f in nsis/out/installers/*.exe; do b=$(basename $f); ! want ${b%%-*} || cp $f "$O/"; done
 ( cd "$O"; sha256sum *.zip *.exe > SHA256SUMS.txt; wc -l < SHA256SUMS.txt ); echo "left in $T: the directories packed"

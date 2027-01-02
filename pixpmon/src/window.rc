@@ -1,7 +1,7 @@
 #include <windows.h>
 #include "window.h"
-IDI_APP ICON "pixmon.ico"
-1 24 "pixmon.manifest"
+IDI_APP ICON "pixpmon.ico"
+1 24 "pixpmon.manifest"
 IDR_MENU MENU
 {
     POPUP "&File" { MENUITEM "&Save as CSV...\tCtrl+S", ID_SAVE  MENUITEM SEPARATOR  MENUITEM "E&xit", ID_EXIT }
@@ -9,7 +9,7 @@ IDR_MENU MENU
     POPUP "E&vent" { MENUITEM "&Capture\tCtrl+E", ID_CAPTURE  MENUITEM "Follow the &last event\tCtrl+A", ID_SCROLL  MENUITEM SEPARATOR  MENUITEM "&Properties...\tEnter", ID_EVENT  MENUITEM "&Jump to\tCtrl+J", ID_JUMP  MENUITEM SEPARATOR  MENUITEM "&Registry", ID_REG  MENUITEM "&Files", ID_FILES  MENUITEM "&Processes", ID_PROC }
     POPUP "Fi&lter" { MENUITEM "&Filter...\tCtrl+L", ID_FILTER  MENUITEM "&Reset the filter\tCtrl+R", ID_RESET }
     POPUP "&Window" { MENUITEM "Always on &top", ID_TOP }
-    POPUP "&Help" { MENUITEM "&About PixMon...", ID_ABOUT }
+    POPUP "&Help" { MENUITEM "&About PiXPMon...", ID_ABOUT }
 }
 IDR_ACCEL ACCELERATORS
 {
@@ -27,7 +27,7 @@ IDR_ACCEL ACCELERATORS
 }
 IDD_FILTER DIALOGEX 0, 0, 380, 226
 STYLE DS_MODALFRAME | DS_SHELLFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "PixMon filter"
+CAPTION "PiXPMon filter"
 FONT 8, "MS Shell Dlg 2"
 {
     LTEXT "Show events of which:", -1, 7, 7, 200, 8
@@ -60,12 +60,12 @@ FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_APP
 {
     BLOCK "StringFileInfo" { BLOCK "040904b0" {
-        VALUE "FileDescription", "PixMon: watches registry, files and processes"
+        VALUE "FileDescription", "PiXPMon: watches registry, files and processes"
         VALUE "FileVersion", "1.0"
-        VALUE "InternalName", "pixmon.exe"
+        VALUE "InternalName", "pixpmon.exe"
         VALUE "LegalCopyright", "MIT licence; after openprocmon, Copyright (c) 2019 progmboy"
-        VALUE "OriginalFilename", "pixmon.exe"
-        VALUE "ProductName", "PixMon"
+        VALUE "OriginalFilename", "pixpmon.exe"
+        VALUE "ProductName", "PiXPMon"
         VALUE "ProductVersion", "1.0"
     } }
     BLOCK "VarFileInfo" { VALUE "Translation", 0x409, 1200 }

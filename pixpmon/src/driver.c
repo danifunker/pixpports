@@ -1,4 +1,4 @@
-/* driver.c: pixmon.sys, which tells pixmon.exe of the use of the registry, of files and of processes, on Windows XP
+/* driver.c: pixpmon.sys, which tells pixpmon.exe of the use of the registry, of files and of processes, on Windows XP
    Three sources:
    - the registry: while it is on, the entries of the registry's services in the kernel's table of services are of this driver,
      as in the old RegMon: XP's own CmRegisterCallback tells neither whether a call succeeded nor the whole name of a key that
@@ -8,7 +8,7 @@
    - processes and images: the kernel's notifications.
    Part of pixpports, MIT licence. The operations follow openprocmon, Copyright (c) 2019 progmboy, MIT licence. */
 #include <ntddk.h>
-#include "pixmon.h"
+#include "pixpmon.h"
 
 /* (of ntifs.h, which the DDK of XP has not) */
 typedef struct _OBJECT_NAME_INFORMATION_ { UNICODE_STRING Name; } NAME_INFO;

@@ -1,4 +1,4 @@
-/* window.c: PixMon, which shows the use of the registry, of files and of processes as it happens (the driver is driver.c)
+/* window.c: PiXPMon, which shows the use of the registry, of files and of processes as it happens (the driver is driver.c)
    Part of pixpports, MIT licence. Names of operations and the way of the filter follow openprocmon, Copyright (c) 2019 progmboy, MIT licence. */
 #define OEMRESOURCE
 #include <windows.h>
@@ -11,11 +11,11 @@
 #include <dbt.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "pixmon.h"
+#include "pixpmon.h"
 #include "window.h"
 
-#define APP L"PixMon"
-#define KEY L"Software\\pixpports\\PixMon"
+#define APP L"PiXPMon"
+#define KEY L"Software\\pixpports\\PiXPMon"
 #define WM_EVENTS (WM_APP + 1)
 #define MEMORY_MAX ((SIZE_T)192 << 20)          /* of events kept: then the capture stops */
 enum { C_TIME, C_PROCESS, C_PID, C_OPERATION, C_PATH, C_RESULT, C_DETAIL, C_ALL };
@@ -310,16 +310,16 @@ static BOOL privilege(const WCHAR *name)
 static BOOL open_driver(WCHAR *why, int n)
 {
     SC_HANDLE m, s; WCHAR p[MAX_PATH]; DWORD e;
-    if (!privilege(L"SeLoadDriverPrivilege")) { lstrcpynW(why, L"PixMon must be started by an administrator: it loads a driver.", n); return FALSE; }
+    if (!privilege(L"SeLoadDriverPrivilege")) { lstrcpynW(why, L"PiXPMon must be started by an administrator: it loads a driver.", n); return FALSE; }
     dev = CreateFileW(PM_OPEN, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL);
     if (dev != INVALID_HANDLE_VALUE) return TRUE;
-    if (GetLastError() == ERROR_ACCESS_DENIED || GetLastError() == ERROR_SHARING_VIOLATION) { lstrcpynW(why, L"PixMon is running already.", n); return FALSE; }
-    GetModuleFileNameW(NULL, p, MAX_PATH); lstrcpynW(PathFindFileNameW(p), L"pixmon.sys", 20);
-    if (GetFileAttributesW(p) == INVALID_FILE_ATTRIBUTES) { lstrcpynW(why, L"pixmon.sys is not in the folder of pixmon.exe.", n); return FALSE; }
+    if (GetLastError() == ERROR_ACCESS_DENIED || GetLastError() == ERROR_SHARING_VIOLATION) { lstrcpynW(why, L"PiXPMon is running already.", n); return FALSE; }
+    GetModuleFileNameW(NULL, p, MAX_PATH); lstrcpynW(PathFindFileNameW(p), L"pixpmon.sys", 20);
+    if (GetFileAttributesW(p) == INVALID_FILE_ATTRIBUTES) { lstrcpynW(why, L"pixpmon.sys is not in the folder of pixpmon.exe.", n); return FALSE; }
     m = OpenSCManagerW(NULL, NULL, SC_MANAGER_ALL_ACCESS); s = NULL;
     if (m) {
-        s = CreateServiceW(m, L"PixMon", L"PixMon", SERVICE_ALL_ACCESS, SERVICE_KERNEL_DRIVER, SERVICE_DEMAND_START, SERVICE_ERROR_NORMAL, p, NULL, NULL, NULL, NULL, NULL);
-        if (!s) { s = OpenServiceW(m, L"PixMon", SERVICE_ALL_ACCESS); if (s) ChangeServiceConfigW(s, SERVICE_NO_CHANGE, SERVICE_NO_CHANGE, SERVICE_NO_CHANGE, p, NULL, NULL, NULL, NULL, NULL, NULL); }
+        s = CreateServiceW(m, L"PiXPMon", L"PiXPMon", SERVICE_ALL_ACCESS, SERVICE_KERNEL_DRIVER, SERVICE_DEMAND_START, SERVICE_ERROR_NORMAL, p, NULL, NULL, NULL, NULL, NULL);
+        if (!s) { s = OpenServiceW(m, L"PiXPMon", SERVICE_ALL_ACCESS); if (s) ChangeServiceConfigW(s, SERVICE_NO_CHANGE, SERVICE_NO_CHANGE, SERVICE_NO_CHANGE, p, NULL, NULL, NULL, NULL, NULL, NULL); }
     }
     e = s && StartServiceW(s, 0, NULL) ? 0 : GetLastError();
     /* (nothing of it is left: the entry goes when Windows is started again, and the driver with it) */
@@ -327,7 +327,7 @@ static BOOL open_driver(WCHAR *why, int n)
     if (m) CloseServiceHandle(m);
     dev = CreateFileW(PM_OPEN, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL);
     if (dev != INVALID_HANDLE_VALUE) return TRUE;
-    _snwprintf(why, n, L"The driver pixmon.sys could not be started (error %u).", e ? e : GetLastError()); why[n - 1] = 0;
+    _snwprintf(why, n, L"The driver pixpmon.sys could not be started (error %u).", e ? e : GetLastError()); why[n - 1] = 0;
     return FALSE;
 }
 static ULONG drives(void)
@@ -561,7 +561,7 @@ static void command(int id)
     }
     switch (id) {
     case ID_SAVE: {
-        OPENFILENAMEW o; ZeroMemory(&o, sizeof o); lstrcpyW(n, L"pixmon.csv"); o.lStructSize = sizeof o; o.hwndOwner = wnd; o.lpstrFilter = L"Comma separated (*.csv)\0*.csv\0"; o.lpstrFile = n; o.nMaxFile = MAX_PATH; o.lpstrDefExt = L"csv"; o.Flags = OFN_OVERWRITEPROMPT | OFN_HIDEREADONLY;
+        OPENFILENAMEW o; ZeroMemory(&o, sizeof o); lstrcpyW(n, L"pixpmon.csv"); o.lStructSize = sizeof o; o.hwndOwner = wnd; o.lpstrFilter = L"Comma separated (*.csv)\0*.csv\0"; o.lpstrFile = n; o.nMaxFile = MAX_PATH; o.lpstrDefExt = L"csv"; o.Flags = OFN_OVERWRITEPROMPT | OFN_HIDEREADONLY;
         if (GetSaveFileNameW(&o) && !save(n)) say(L"The file could not be written.", MB_ICONERROR); break; }
     case ID_EXIT: DestroyWindow(wnd); break;
     case ID_COPY: copy(); break;
@@ -577,7 +577,7 @@ static void command(int id)
     case ID_REG: case ID_FILES: case ID_PROC: classes ^= 1 << (id - ID_REG); if (capture) { if (classes) set_capture(TRUE); else set_capture(FALSE); } refilter(); break;
     case ID_FILTER: if (DialogBoxParamW(inst, (LPCWSTR)IDD_FILTER, wnd, filter_dialog, 0)) refilter(); break;
     case ID_RESET: default_rules(); refilter(); break;
-    case ID_ABOUT: say(L"PixMon 1.0\n\nWatches the registry, files and processes of Windows XP.\n\nPart of pixpports, MIT licence. After openprocmon, Copyright (c) 2019 progmboy, MIT licence.", MB_ICONINFORMATION); break;
+    case ID_ABOUT: say(L"PiXPMon 1.0\n\nWatches the registry, files and processes of Windows XP.\n\nPart of pixpports, MIT licence. After openprocmon, Copyright (c) 2019 progmboy, MIT licence.", MB_ICONINFORMATION); break;
     }
 }
 
@@ -659,7 +659,7 @@ static void get_names(void)
     }
 }
 
-/* pixmon.exe [/save FILE.csv /seconds N [/all]]: with these, without a window: watches for N seconds and writes what it saw (/all: without the filter) */
+/* pixpmon.exe [/save FILE.csv /seconds N [/all]]: with these, without a window: watches for N seconds and writes what it saw (/all: without the filter) */
 int WINAPI wWinMain(HINSTANCE i, HINSTANCE p, WCHAR *cmd, int show)
 {
     WNDCLASSW c; MSG m; HACCEL a; WINDOWPLACEMENT w; INITCOMMONCONTROLSEX x; WCHAR why[300], **v; int n, k, seconds = 0; const WCHAR *file = NULL; DWORD id; BOOL all = FALSE;
@@ -678,13 +678,13 @@ int WINAPI wWinMain(HINSTANCE i, HINSTANCE p, WCHAR *cmd, int show)
         return save(file) ? 0 : 4;
     }
     find_msg = RegisterWindowMessageW(FINDMSGSTRINGW);
-    ZeroMemory(&c, sizeof c); c.lpfnWndProc = window; c.hInstance = i; c.hIcon = LoadIconW(i, (LPCWSTR)IDI_APP); c.hCursor = LoadCursorW(NULL, (LPCWSTR)IDC_ARROW); c.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1); c.lpszMenuName = (LPCWSTR)IDR_MENU; c.lpszClassName = L"PixMonWindow";
+    ZeroMemory(&c, sizeof c); c.lpfnWndProc = window; c.hInstance = i; c.hIcon = LoadIconW(i, (LPCWSTR)IDI_APP); c.hCursor = LoadCursorW(NULL, (LPCWSTR)IDC_ARROW); c.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1); c.lpszMenuName = (LPCWSTR)IDR_MENU; c.lpszClassName = L"PiXPMonWindow";
     RegisterClassW(&c);
-    CreateWindowExW(0, c.lpszClassName, L"PixMon - registry, files and processes", WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT, 780, 500, NULL, NULL, i, NULL);
+    CreateWindowExW(0, c.lpszClassName, L"PiXPMon - registry, files and processes", WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT, 780, 500, NULL, NULL, i, NULL);
     if (w.length) { if (w.showCmd == SW_SHOWMINIMIZED) w.showCmd = SW_SHOWNORMAL; SetWindowPlacement(wnd, &w); } else ShowWindow(wnd, show);
     if (top) SetWindowPos(wnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
     UpdateWindow(wnd);
-    if (!set_capture(TRUE)) say(capture ? L"Not all could be watched: the registry of this Windows is not as PixMon knows it." : L"The driver did not start the capture.", MB_ICONWARNING);
+    if (!set_capture(TRUE)) say(capture ? L"Not all could be watched: the registry of this Windows is not as PiXPMon knows it." : L"The driver did not start the capture.", MB_ICONWARNING);
     show_state(); CloseHandle(CreateThread(NULL, 0, reader, wnd, 0, &id));
     a = LoadAcceleratorsW(i, (LPCWSTR)IDR_ACCEL);
     while (GetMessageW(&m, NULL, 0, 0) > 0) if (!(finder && IsDialogMessageW(finder, &m)) && !TranslateAcceleratorW(wnd, a, &m)) { TranslateMessage(&m); DispatchMessageW(&m); }

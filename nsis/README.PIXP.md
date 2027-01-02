@@ -29,7 +29,7 @@ the last one, both installers with `/S`, and both uninstallers, which leave noth
 installer asks the system with it whether the program is open, and then refuses (exit code 2 with `/S`). MuPDF's and legcon's: `/S` on both ports,
 and their uninstallers on ARM64.
 
-`scripts/app.nsi` is for a program that is a folder and a shortcut: SQLite, WinDirStat, WinMerge, frhed, Process Hacker, FileZilla, Git Bash and PixMon (2027-01-02: `/S`
+`scripts/app.nsi` is for a program that is a folder and a shortcut: SQLite, WinDirStat, WinMerge, frhed, Process Hacker, FileZilla, Git Bash and PiXPMon (2027-01-02: `/S`
 and the uninstallers of all eight on both ports).
 
 Every installer puts the licences of what is in the program in `licenses` (`../common/licenses.sh`).

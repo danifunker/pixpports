@@ -24,7 +24,7 @@ APPS = [
  ('prochacker', '2.39', 'Process Hacker 2.39', 'processes, services and connections', 'GPL 3 or later', 'https://github.com/winsiderss/systeminformer', 1, '2027-01-02'),
  ('filezilla', '3.9.0.5', 'FileZilla 3.9.0.5', 'FTP, FTPS and SFTP; the last version for Windows XP, with newer encryption', 'GPL 2 or later; wxWidgets, GnuTLS LGPL 2.1, GMP and Nettle LGPL 3, PuTTY MIT', 'https://filezilla-project.org/', 1, '2027-01-02'),
  ('git', '2.98.0', 'Git Bash (Git 2.98.0)', 'Git, with a Unix shell and SSH', 'GPL 2; PuTTY MIT, curl, Mbed TLS Apache 2.0', 'https://git-scm.com/', 1, '2027-01-02'),
- ('pixmon', '1.0', 'PixMon 1.0', 'shows what programs do with the registry and files, like Regmon and Filemon', 'MIT', 'https://github.com/danifunker/pixpports/tree/main/pixmon', 1, '2027-01-02'),
+ ('pixpmon', '1.0', 'PiXPMon 1.0', 'shows what programs do with the registry and files, like Regmon and Filemon', 'MIT', 'https://github.com/danifunker/pixpports/tree/main/pixpmon', 1, '2027-01-02'),
 ]
 ELSEWHERE = {'dosbox-r4494-pixpsp1-arm64.zip': 1046152, 'dosbox-r4494-pixpsp1-arm32.zip': 989561}   # (published before package.sh)
 def size(n):
@@ -63,7 +63,7 @@ All of it in QEMU, on both ports; **nothing on a real Raspberry Pi yet**. [[Stat
 
 - [[Releases]]: the list of releases, and how to add one
 - [[Status]]: what was tested
-- [[PixMon]]: pictures of it
+- [[PiXPMon]]: pictures of it
 - [Repository]({URL}): patches, build scripts, and a README for each port
 '''
 open(H + '/Home.md', 'w').write(head + rows + tail)

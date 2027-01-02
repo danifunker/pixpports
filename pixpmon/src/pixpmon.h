@@ -1,12 +1,12 @@
-/* pixmon.h: what the driver pixmon.sys and the window pixmon.exe say to each other
+/* pixpmon.h: what the driver pixpmon.sys and the window pixpmon.exe say to each other
    The set of operations and what is told of each follow openprocmon, Copyright (c) 2019 progmboy, MIT licence (LICENSE-openprocmon.txt) */
-#ifndef PIXMON_H
-#define PIXMON_H
+#ifndef PIXPMON_H
+#define PIXPMON_H
 
 #define PM_VERSION 1
-#define PM_DEVICE L"\\Device\\PixMon"
-#define PM_LINK L"\\DosDevices\\PixMon"
-#define PM_OPEN L"\\\\.\\PixMon"
+#define PM_DEVICE L"\\Device\\PiXPMon"
+#define PM_LINK L"\\DosDevices\\PiXPMon"
+#define PM_OPEN L"\\\\.\\PiXPMon"
 
 #define PM_IOCTL(n, m) CTL_CODE(FILE_DEVICE_UNKNOWN, 0x900 + (n), m, FILE_ANY_ACCESS)
 #define PM_START PM_IOCTL(0, METHOD_BUFFERED)   /* in: PM_SETUP; out: ULONG, the PM_ classes that are on */

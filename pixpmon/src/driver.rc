@@ -7,12 +7,12 @@ FILETYPE VFT_DRV
 FILESUBTYPE VFT2_DRV_SYSTEM
 {
     BLOCK "StringFileInfo" { BLOCK "040904b0" {
-        VALUE "FileDescription", "PixMon: watches registry, files and processes"
+        VALUE "FileDescription", "PiXPMon: watches registry, files and processes"
         VALUE "FileVersion", "1.0"
-        VALUE "InternalName", "pixmon.sys"
+        VALUE "InternalName", "pixpmon.sys"
         VALUE "LegalCopyright", "MIT licence; after openprocmon, Copyright (c) 2019 progmboy"
-        VALUE "OriginalFilename", "pixmon.sys"
-        VALUE "ProductName", "PixMon"
+        VALUE "OriginalFilename", "pixpmon.sys"
+        VALUE "ProductName", "PiXPMon"
         VALUE "ProductVersion", "1.0"
     } }
     BLOCK "VarFileInfo" { VALUE "Translation", 0x409, 1200 }

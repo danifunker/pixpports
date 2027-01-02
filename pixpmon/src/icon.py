@@ -1,4 +1,4 @@
-# icon.py OUT.ico: the icon of PixMon, a magnifying glass over three lines of a list
+# icon.py OUT.ico: the icon of PiXPMon, a magnifying glass over three lines of a list
 import struct, sys
 def image(n):
     px = []

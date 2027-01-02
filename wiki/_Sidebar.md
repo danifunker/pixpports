@@ -1,5 +1,5 @@
 - [[Home]]
 - [[Releases]]
 - [[Status]]
-- [[PixMon]]
+- [[PiXPMon]]
 - [Repository](https://github.com/danifunker/pixpports)

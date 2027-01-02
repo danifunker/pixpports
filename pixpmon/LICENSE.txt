@@ -1,4 +1,4 @@
-PixMon is part of pixpports: MIT licence, as below, Copyright (c) 2026-2027 the authors of pixpports.
+PiXPMon is part of pixpports: MIT licence, as below, Copyright (c) 2026-2027 the authors of pixpports.
 Its operations, their names and the way of its filter follow openprocmon (https://github.com/progmboy/openprocmon):
 
 MIT License

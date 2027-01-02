@@ -24,7 +24,7 @@ for port in "$@"; do
     app prochacker 2.39 ProcessHacker "Process Hacker" ProcessHacker.exe licenses/prochacker.txt "Process Hacker" "Processes, services and connections of this computer."
     app filezilla 3.9.0.5 FileZilla FileZilla filezilla.exe licenses/filezilla.txt "FileZilla" "Files of other machines by FTP, FTPS and SFTP."
     app git 2.98.0 Git "Git Bash" git-bash.cmd licenses/git.txt "Git, BusyBox and PuTTY" "Git, and a shell with the tools of Unix."
-    app pixmon 1.0 pixmon PixMon pixmon.exe licenses/pixmon.txt "pixpports" "Shows what programs do with the registry and files."
+    app pixpmon 1.0 pixpmon PiXPMon pixpmon.exe licenses/pixpmon.txt "pixpports" "Shows what programs do with the registry and files."
     [ -z "${APPS:-}" ] || [[ " $APPS " =~ \ (npp|dosbox|mupdf|legcon|aura|python|vlc)\  ]] || continue
     OUT=$O/npp-7.9.2-pixpsp1-$port-setup.exe SRC=$R/notepadpp/out/$port/Notepad++; "$R/common/licenses.sh" notepadpp $port "$SRC"
     mk -DPORT=$port -DOUT="$OUT" -DSRC="$SRC" -DNPP="$R/notepadpp/out/dl/npp" scripts/notepadpp.nsi

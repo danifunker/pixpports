@@ -22,7 +22,7 @@
 | Process Hacker 2.39 | the three pages, system information, threads with stacks, modules, handles; installer and uninstaller | | ending and suspending, changing services |
 | FileZilla 3.9.0.5 | FTP with TLS 1.3, SFTP with a key, downloads and uploads, questions about certificates and host keys; installer and uninstaller | | resuming, proxies, other languages |
 | Git Bash 2.98.0 | clone and push over https and SSH, GitHub, conflicts, stash, rebase, submodules, commit with vi; installer and uninstaller | the question about an unknown SSH server: ARM64 | large repositories |
-| PixMon 1.0 | registry, file and process events, the filter, saving; installer and uninstaller | finding, jumping to a key: ARM64 | USB and network drives |
+| PiXPMon 1.0 | registry, file and process events, the filter, saving; installer and uninstaller | finding, jumping to a key: ARM64 | USB and network drives |
 
 ## Known limits
 
@@ -35,4 +35,4 @@
 - VLC has a simple window in place of its usual one; no https streams, AV1, DVD menus or settings window.
 - FileZilla 3.9 and Process Hacker 2.39 get no more fixes from their projects. FileZilla's encryption here is of 2025.
 - Git Bash has the shell of BusyBox, not the real bash: no arrays. SSH keys are PuTTY's `.ppk`.
-- PixMon's driver stays loaded until Windows restarts.
+- PiXPMon's driver stays loaded until Windows restarts.
