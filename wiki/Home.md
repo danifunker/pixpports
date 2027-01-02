@@ -40,4 +40,5 @@ All of it in QEMU, on both ports; **nothing on a real Raspberry Pi yet**. [[Stat
 
 - [[Releases]]: the list of releases, and how to add one
 - [[Status]]: what was tested
+- [[PixMon]]: pictures of it
 - [Repository](https://github.com/danifunker/pixpports): patches, build scripts, and a README for each port

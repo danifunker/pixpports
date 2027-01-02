@@ -7,6 +7,8 @@ Licence: MIT.
 Written for this port. From [openprocmon](https://github.com/progmboy/openprocmon) (MIT) come the names of the operations and the way the filter works; its driver
 needs a newer Windows.
 
+![The list: what Notepad does as it starts](pictures/list.png)
+
 Start `pixmon.exe` as an administrator. Each line has the time, the program, the operation, the path, the result and more about it.
 
 | | |
@@ -17,6 +19,12 @@ Start `pixmon.exe` as an administrator. Each line has the time, the program, the
 | Ctrl+F, F3 | find |
 | Ctrl+J | open the key in Regedit, or the folder |
 | Ctrl+S | save as CSV |
+
+The filter, here for Notepad alone, and one event with all there is about it:
+
+![The filter](pictures/filter.png)
+
+![One event](pictures/event.png)
 
 Without its window: `pixmon.exe /save FILE.csv /seconds 30` (`/all`: without the filter).
 
