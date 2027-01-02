@@ -15,7 +15,7 @@ APPS = [
  ('legcon', '0.1.0', 'legcon 0.1.0', 'files and terminals of other machines: SFTP, FTP, SMB, Gopher and more', 'AGPL 3', 'https://github.com/danifunker/legcon', 1, '2027-01-01'),
  ('mupdf', '1.28.7', 'MuPDF 1.28.7', 'PDF viewer, and mutool', 'AGPL 3', 'https://mupdf.com/', 1, '2027-01-01'),
  ('npp', '7.9.2', 'Notepad++ 7.9.2', 'text editor; the last version for Windows XP', 'GPL 2 or later; Scintilla, Boost', 'https://notepad-plus-plus.org/', 1, '2027-01-01'),
- ('python', '3.9.25', 'Python 3.9.25', 'the programming language, with OpenSSL 3.5, SQLite and pip; without Tk', 'PSF licence; OpenSSL Apache 2.0, others free', 'https://www.python.org/', 1, '2027-01-01'),
+ ('python', '3.9.25', 'Python 3.9.25', 'the programming language, with OpenSSL 3.5, SQLite and pip; without Tk', 'PSF licence; OpenSSL Apache 2.0, others free', 'https://www.python.org/', 1, '2027-01-02'),
  ('vlc', '3.0.22', 'VLC 3.0.22', 'video and sound player, with a simple window in place of the Qt one', 'GPL 2 or later; FFmpeg LGPL 2.1, FreeType, libdvbpsi, zlib', 'https://www.videolan.org/vlc/', 1, '2027-01-01'),
  ('sqlite', '3.55.0', 'SQLite 3.55.0', 'the database: command line, sqldiff and library', 'public domain', 'https://www.sqlite.org/', 1, '2027-01-02'),
  ('windirstat', '1.1.2', 'WinDirStat 1.1.2', 'shows what fills a disk', 'GPL 2', 'https://windirstat.net/', 1, '2027-01-02'),
