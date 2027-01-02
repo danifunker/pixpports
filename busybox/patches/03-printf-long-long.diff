@@ -1,0 +1,25 @@
+--- a/win32/winansi.c	2027-01-01 19:35:09.039325600 -0500
++++ b/win32/winansi.c	2027-01-01 19:35:09.050521512 -0500
+@@ -20,6 +20,7 @@
+ #undef vprintf
+ #undef printf
+ #undef fprintf
++#define vfprintf nt4_vfprintf /* pixpports: msvcrt.dll of XP does not know %ll */
+ #undef fputs
+ #undef fputc
+ #undef putchar
+@@ -960,12 +961,12 @@
+ 	va_list list2;
+ 
+ 	va_copy(list2, list);
+-	len = _vsnprintf(NULL, 0, format, list2);
++	len = nt4_vsnprintf(NULL, 0, format, list2);
+ 	va_end(list2);
+ 	if (len < 0)
+ 		return -1;
+ 
+-	_vsnprintf(buf, size, format, list);
++	nt4_vsnprintf(buf, size, format, list);
+ 	buf[size-1] = '\0';
+ 	return len;
+ }

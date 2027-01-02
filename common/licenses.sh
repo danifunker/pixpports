@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# licenses.sh APP PORT DIR: puts the licences of APP and of all that is linked into it in DIR/licenses/ (a file each, and
+# README.txt: which is for what). package.sh and ../nsis/make-installers.sh call it: no download goes without them.
+set -euo pipefail
+R="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; APP=$1; PORT=$2; L=$3/licenses; rm -rf "$L"; mkdir -p "$L"
+one() { # NAME LICENCE FILE
+    [ -s "$3" ] || { echo "licenses.sh: $1: no $3" >&2; exit 1; }
+    sed 's/\r$//; s/$/\r/' "$3" > "$L/$1.txt"; printf '%-24s %s\r\n' "$1.txt" "$2" >> "$L/README.txt"; }
+say() { printf '%s\r\n' "$@" >> "$L/README.txt"; }
+C=$(echo "$R"/curl/out/src)
+net() { one mbedtls "Mbed TLS 3.6.8: Apache 2.0 or GPL 2 or later" "$(echo $C/mbedtls-*/LICENSE)"; one zlib "zlib 1.3.1: zlib licence" "$(echo $C/zlib-*/LICENSE)"; }
+say "Licences of what is in this program:" ""
+case $APP in
+curl)
+    one curl "curl 8.24.0: curl licence (MIT style)" "$(echo $C/curl-*/COPYING)"; net; one nghttp2 "nghttp2 1.72.0: MIT" "$(echo $C/nghttp2-*/COPYING)"
+    say "" "curl-ca-bundle.crt is Mozilla's list of certificate authorities, from curl.se/ca: Mozilla Public License 2.0," "https://www.mozilla.org/MPL/2.0/" ;;
+ffmpeg)
+    F=$(echo "$R"/ffmpeg/out/src/*/)
+    one ffmpeg "FFmpeg 8.1.4, as built here: LGPL 3 or later" $F/COPYING.LGPLv3; one gpl-3.0 "GPL 3, which the LGPL 3 refers to" $F/COPYING.GPLv3; net ;;
+mupdf)
+    M=$(echo "$R"/mupdf/out/src/*/); T=$M/thirdparty
+    one mupdf "MuPDF 1.28.7: GNU Affero GPL 3" $M/COPYING; one freetype "FreeType: FreeType licence" $T/freetype/docs/FTL.TXT
+    one jbig2dec "jbig2dec: GNU Affero GPL 3" $T/jbig2dec/LICENSE; one lcms2 "Little CMS 2: MIT" $T/lcms2/LICENSE
+    one libjpeg "Independent JPEG Group's library: see its README, legal issues" $T/libjpeg/README; one openjpeg "OpenJPEG: BSD" $T/openjpeg/LICENSE
+    one mujs "MuJS: ISC" $T/mujs/COPYING; one droid-font "Droid Sans Fallback: Apache 2.0" $T/gumbo-parser/COPYING
+    one zlib "zlib: zlib licence" $T/zlib/LICENSE; one noto-fonts "Noto fonts: SIL Open Font License" $M/resources/fonts/noto/COPYING
+    say "" "The fonts of URW++ (the 14 of PDF) are under the GNU Affero GPL 3 too, with its exception for documents." ;;
+busybox) one busybox "BusyBox, busybox-w32: GPL 2" "$(echo "$R"/busybox/out/$PORT/src/*/LICENSE)" ;;
+legcon)
+    one legcon "legcon: GNU Affero GPL 3" "$R"/common/agpl-3.0.txt
+    python3 "$R"/common/crate-licenses.py "$R"/legcon/out/src $([ $PORT = arm64 ] && echo aarch64 || echo thumbv7a)-pc-windows-msvc > "$L/crates.txt"
+    say "crates.txt               the Rust packages in it, each with its licence, and those of the Rust library" ;;
+7zip) one 7zip "7-Zip 26.07: LGPL, with the unRAR restriction; BSD for some files" "$R"/7zip/out/$PORT/7-Zip/License.txt ;;
+notepadpp)
+    N="$R"/notepadpp/out/dl; one notepadpp "Notepad++ 7.9.2: GPL 2 or later" $N/npp/LICENSE; one scintilla "Scintilla: its own licence (MIT style)" $N/npp/scintilla/License.txt; one boost "Boost: Boost Software License 1.0" $N/boost/LICENSE_1_0.txt ;;
+dosbox) one dosbox "DOSBox: GPL 2 or later" "$R"/dosbox/COPYING; one sdl "SDL 1.2.15: LGPL 2.1" "$R"/sdl12/COPYING ;;
+*) echo "licenses.sh: $APP?" >&2; exit 1 ;;
+esac

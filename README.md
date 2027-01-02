@@ -21,8 +21,18 @@ Windows XP tree.
 | `dosbox/` | DOSBox SVN trunk r4494: `dosbox.exe`, with its recompiling core for both processors. Built by `dosbox/build-sdk.sh` with the SDK of PiXPSP1, not by `build.sh`. See [`dosbox/README.PIXP.md`](dosbox/README.PIXP.md). | GPL 2 or later | runs in the emulator on both ports |
 | `7zip/` | 7-Zip 26.07, whole, with its installer. Built by `7zip/build.sh` with the SDK. See [`7zip/README.PIXP.md`](7zip/README.PIXP.md). | LGPL, with the unRAR restriction | runs in the emulator on both ports |
 | `notepadpp/` | Notepad++ 7.9.2, the last version for Windows XP. Built by `notepadpp/build.sh` with the SDK. See [`notepadpp/README.PIXP.md`](notepadpp/README.PIXP.md). | GPL | runs in the emulator on both ports |
-| `nsis/` | NSIS 3.12 making installers for both ports, and those of Notepad++ and DOSBox. See [`nsis/README.PIXP.md`](nsis/README.PIXP.md). | zlib, CPL | the installers run in the emulator on both ports |
+| `curl/` | curl 8.24.0 with Mbed TLS: TLS 1.3 and HTTP/2. Built by `curl/build.sh`. See [`curl/README.PIXP.md`](curl/README.PIXP.md). | curl licence; Apache 2.0, MIT, zlib | runs in the emulator on both ports |
+| `ffmpeg/` | FFmpeg 8.1.4: `ffmpeg.exe`, `ffprobe.exe`. See [`ffmpeg/README.PIXP.md`](ffmpeg/README.PIXP.md). | LGPL 3 or later | runs in the emulator on both ports |
+| `busybox/` | busybox-w32 FRP-6354: a Unix shell and some 170 tools in one program. See [`busybox/README.PIXP.md`](busybox/README.PIXP.md). | GPL 2 | runs in the emulator on both ports |
+| `mupdf/` | MuPDF 1.28.7: a viewer of PDF files and `mutool`, with an installer. See [`mupdf/README.PIXP.md`](mupdf/README.PIXP.md). | AGPL 3 | runs in the emulator on both ports |
+| `legcon/` | legcon 0.1.0: files and terminals of other machines (SFTP, FTP, SMB, Gopher and more), with an installer. See [`legcon/README.PIXP.md`](legcon/README.PIXP.md). | AGPL 3 | runs in the emulator on both ports |
+| `common/` | What those five share: the build with clang, functions XP has not got, their tests, the licences of every download (`licenses.sh`) and the packages of a release (`package.sh`). | | |
+| `nsis/` | NSIS 3.12 making installers for both ports: those of Notepad++, DOSBox, MuPDF and legcon. See [`nsis/README.PIXP.md`](nsis/README.PIXP.md). | zlib, CPL | the installers run in the emulator on both ports |
 | `wincdemu/` | WinCDEmu 4.1, the virtual CD/DVD drive: the patches and build scripts of its port (the sources stay in sysprogs' repositories). Built by PiXPSP1's `apps/wincdemu.sh`, not by `build.sh`. See [`wincdemu/README.md`](wincdemu/README.md). | LGPL | builds for both ports; installs on ARM64 in the emulator |
+
+## Downloads
+
+The [wiki](https://github.com/danifunker/pixpports/wiki) lists every release, with its licence.
 
 ## Building
 

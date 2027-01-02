@@ -1,0 +1,22 @@
+--- a/include/mupdf/fitz/system.h	2027-01-01 18:11:48.160645493 -0500
++++ b/include/mupdf/fitz/system.h	2027-01-01 18:11:48.251597221 -0500
+@@ -92,7 +92,7 @@
+ 
+ /* ARCH_ARM is only used for 32bit ARM stuff. */
+ #if defined(__arm__) || defined(__thumb__)
+-#ifndef ARCH_ARM
++#if !defined(ARCH_ARM) && !defined(_WIN32) /* pixpports: Windows runs Thumb only */
+ #define ARCH_ARM
+ #endif
+ #endif
+--- a/platform/x11/win_main.c	2027-01-01 18:07:46.368652894 -0500
++++ b/platform/x11/win_main.c	2027-01-01 18:07:46.368954602 -0500
+@@ -1259,7 +1259,7 @@
+ 	int hdpi, vdpi;
+ 	HDC desktopDC;
+ 
+-	SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32);
++	/* pixpports: no SetDefaultDllDirectories (Windows 8); user32.dll is loaded already */
+ 	hUser32 = LoadLibrary(TEXT("user32.dll"));
+ 
+ 	ptr = (SetProcessDPIAwareFn *)GetProcAddress(hUser32, "SetProcessDPIAware");

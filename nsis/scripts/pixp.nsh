@@ -9,6 +9,7 @@ Target arm-unicode
 !define PORTNAME "32-bit ARM"
 !endif
 SetCompressor /SOLID lzma
+SetCompressorDictSize 32
 ManifestSupportedOS none
 RequestExecutionLevel admin
 Name "${APP} ${VER}"

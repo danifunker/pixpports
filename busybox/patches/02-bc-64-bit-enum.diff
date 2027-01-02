@@ -1,0 +1,25 @@
+--- a/miscutils/bc.c	2027-01-01 19:14:15.444273128 -0500
++++ b/miscutils/bc.c	2027-01-01 19:14:15.455506121 -0500
+@@ -621,10 +621,10 @@
+ // - 0 element indicates this condition. 1 means "this token is to be eaten
+ // as part of the expression", it can then still be determined to be invalid
+ // by later processing.
+-enum {
++// pixpports: not an enum, whose constants are 32 bits wide here (as with Microsoft C)
+ #define EXBITS(a,b,c,d,e,f,g,h) \
+ 	((uint64_t)((a << 0)+(b << 1)+(c << 2)+(d << 3)+(e << 4)+(f << 5)+(g << 6)+(h << 7)))
+-	BC_PARSE_EXPRS_BITS = 0              // corresponding BC_LEX_xyz:
++static const uint64_t BC_PARSE_EXPRS_BITS = 0              // corresponding BC_LEX_xyz:
+ 	+ (EXBITS(0,0,0,0,0,1,1,1) << (0*8)) //  0: EOF    INVAL  NL     WS     STR    NAME   NUM    -
+ 	+ (EXBITS(1,1,1,1,1,1,1,1) << (1*8)) //  8: ==     <=     >=     !=     <      >      ^      *
+ 	+ (EXBITS(1,1,1,1,1,1,1,1) << (2*8)) // 16: /      %      +      -      !      ||     &&     ^=
+@@ -633,8 +633,8 @@
+ 	+ (EXBITS(0,0,0,0,0,0,0,1) << (5*8)) // 40: auto   break  cont   define else   for    halt   ibase
+ 	+ (EXBITS(1,0,1,1,0,0,0,1) << (6*8)) // 48: obase  if     last   length limits print  quit   read
+ 	+ (EXBITS(0,1,1,0,0,0,0,0) << (7*8)) // 56: return scale  sqrt   while
++;
+ #undef EXBITS
+-};
+ static ALWAYS_INLINE long lex_allowed_in_bc_expr(unsigned i)
+ {
+ #if ULONG_MAX > 0xffffffff

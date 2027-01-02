@@ -1,0 +1,464 @@
+diff --git a/frontends/win32/Cargo.toml b/frontends/win32/Cargo.toml
+index 31525ef..7cb9d13 100644
+--- a/frontends/win32/Cargo.toml
++++ b/frontends/win32/Cargo.toml
+@@ -32,6 +32,7 @@ windows = { version = "0.62", features = [
+     "Win32_Storage_FileSystem",
+     "Win32_UI_Accessibility",
+     "Win32_UI_Controls",
++    "Win32_UI_Controls_Dialogs",
+     "Win32_UI_HiDpi",
+     "Win32_UI_Input_KeyboardAndMouse",
+     "Win32_UI_Shell",
+diff --git a/frontends/win32/build.rs b/frontends/win32/build.rs
+index 85b3920..b975578 100644
+--- a/frontends/win32/build.rs
++++ b/frontends/win32/build.rs
+@@ -7,6 +7,8 @@ fn main() {
+         let manifest = std::path::Path::new(&std::env::var("CARGO_MANIFEST_DIR").unwrap())
+             .join("legcon-win32.manifest");
+         println!("cargo:rustc-link-arg-bins=/MANIFEST:EMBED");
++        // The manifest has its own trustInfo: rust-lld's, merged in, is one Windows XP refuses.
++        println!("cargo:rustc-link-arg-bins=/MANIFESTUAC:NO");
+         println!(
+             "cargo:rustc-link-arg-bins=/MANIFESTINPUT:{}",
+             manifest.display()
+diff --git a/frontends/win32/src/effects.rs b/frontends/win32/src/effects.rs
+index f41afac..d2b46b3 100644
+--- a/frontends/win32/src/effects.rs
++++ b/frontends/win32/src/effects.rs
+@@ -8,7 +8,7 @@ use legcon::controller::picks;
+ use windows::core::{w, Interface, PCWSTR};
+ use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
+ use windows::Win32::Graphics::Gdi::{FillRect, GetSysColorBrush, COLOR_BTNFACE, HBRUSH, HDC};
+-use windows::Win32::System::Com::{CoCreateInstance, CoTaskMemFree, CLSCTX_INPROC_SERVER};
++use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_INPROC_SERVER};
+ use windows::Win32::System::DataExchange::{
+     CloseClipboard, EmptyClipboard, OpenClipboard, SetClipboardData,
+ };
+@@ -16,13 +16,13 @@ use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+ use windows::Win32::System::Memory::{GlobalAlloc, GlobalLock, GlobalUnlock, GMEM_MOVEABLE};
+ use windows::Win32::System::Ole::CF_UNICODETEXT;
+ use windows::Win32::UI::Controls::{
+-    TaskDialogIndirect, EM_SETSEL, TASKDIALOGCONFIG, TASKDIALOG_BUTTON, TDCBF_CANCEL_BUTTON,
++    EM_SETSEL, TASKDIALOGCONFIG, TASKDIALOG_BUTTON, TDCBF_CANCEL_BUTTON,
+     TDF_ALLOW_DIALOG_CANCELLATION, TDF_POSITION_RELATIVE_TO_WINDOW, TD_INFORMATION_ICON,
+     TD_WARNING_ICON,
+ };
+ use windows::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, SetFocus};
+ use windows::Win32::UI::Shell::{
+-    FileOpenDialog, IFileDialog, IFileOpenDialog, IShellItem, SHCreateItemFromParsingName,
++    FileOpenDialog, IFileDialog, IFileOpenDialog,
+     FOS_FILEMUSTEXIST, FOS_FORCEFILESYSTEM, FOS_PICKFOLDERS, SIGDN_FILESYSPATH,
+ };
+ use windows::Win32::UI::WindowsAndMessaging::{
+@@ -35,7 +35,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
+     WS_SYSMENU, WS_TABSTOP, WS_VSCROLL,
+ };
+ 
+-use crate::ui;
++use crate::{ui, xp};
+ 
+ /// The system folder picker, or the flow suite's scripted answer.
+ pub fn pick_folder(
+@@ -49,8 +49,10 @@ pub fn pick_folder(
+     }
+     // SAFETY: COM is initialised on this thread; every string outlives the call that takes it.
+     unsafe {
+-        let d: IFileOpenDialog =
+-            CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER).ok()?;
++        let Ok(d) = CoCreateInstance::<_, IFileOpenDialog>(&FileOpenDialog, None, CLSCTX_INPROC_SERVER)
++        else {
++            return xp::browse_folder(owner, title, start);
++        };
+         let dialog: IFileDialog = d.cast().ok()?;
+         let opts = dialog.GetOptions().ok()? | FOS_FORCEFILESYSTEM | FOS_PICKFOLDERS;
+         let _ = dialog.SetOptions(opts);
+@@ -58,9 +60,7 @@ pub fn pick_folder(
+         let _ = dialog.SetTitle(PCWSTR(t.as_ptr()));
+         if let Some(start) = start {
+             let s = ui::wide(&start.display().to_string());
+-            if let Ok(item) =
+-                SHCreateItemFromParsingName::<_, _, IShellItem>(PCWSTR(s.as_ptr()), None)
+-            {
++            if let Some(item) = xp::shell_item(PCWSTR(s.as_ptr())) {
+                 let _ = dialog.SetFolder(&item);
+             }
+         }
+@@ -68,7 +68,7 @@ pub fn pick_folder(
+         let item = dialog.GetResult().ok()?;
+         let name = item.GetDisplayName(SIGDN_FILESYSPATH).ok()?;
+         let path = name.to_string().ok();
+-        CoTaskMemFree(Some(name.0 as *const _));
++        xp::co_task_mem_free(name.0 as *const _);
+         path.map(PathBuf::from)
+     }
+ }
+@@ -85,8 +85,10 @@ pub fn pick_file(
+     }
+     // SAFETY: COM is initialised on this thread; every string outlives the call that takes it.
+     unsafe {
+-        let d: IFileOpenDialog =
+-            CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER).ok()?;
++        let Ok(d) = CoCreateInstance::<_, IFileOpenDialog>(&FileOpenDialog, None, CLSCTX_INPROC_SERVER)
++        else {
++            return xp::open_file(owner, title, start);
++        };
+         let dialog: IFileDialog = d.cast().ok()?;
+         let opts = dialog.GetOptions().ok()? | FOS_FORCEFILESYSTEM | FOS_FILEMUSTEXIST;
+         let _ = dialog.SetOptions(opts);
+@@ -94,9 +96,7 @@ pub fn pick_file(
+         let _ = dialog.SetTitle(PCWSTR(t.as_ptr()));
+         if let Some(start) = start {
+             let s = ui::wide(&start.display().to_string());
+-            if let Ok(item) =
+-                SHCreateItemFromParsingName::<_, _, IShellItem>(PCWSTR(s.as_ptr()), None)
+-            {
++            if let Some(item) = xp::shell_item(PCWSTR(s.as_ptr())) {
+                 let _ = dialog.SetFolder(&item);
+             }
+         }
+@@ -104,7 +104,7 @@ pub fn pick_file(
+         let item = dialog.GetResult().ok()?;
+         let name = item.GetDisplayName(SIGDN_FILESYSPATH).ok()?;
+         let path = name.to_string().ok();
+-        CoTaskMemFree(Some(name.0 as *const _));
++        xp::co_task_mem_free(name.0 as *const _);
+         path.map(PathBuf::from)
+     }
+ }
+@@ -150,12 +150,8 @@ fn task_dialog(
+     } else {
+         TD_INFORMATION_ICON
+     };
+-    let mut pressed = 0i32;
+-    // SAFETY: every pointer in `cfg` points into locals that outlive the call.
+-    let ok = unsafe { TaskDialogIndirect(&cfg, Some(&mut pressed), None, None) };
+-    if ok.is_err() {
+-        return None;
+-    }
++    let pressed = xp::task_dialog_indirect(&cfg)
++        .unwrap_or_else(|| xp::ask(owner, title, message, buttons, FIRST_BUTTON, cancel));
+     let i = pressed - FIRST_BUTTON;
+     (0..buttons.len() as i32).contains(&i).then_some(i as usize)
+ }
+diff --git a/frontends/win32/src/main.rs b/frontends/win32/src/main.rs
+index 51e7164..76efa7b 100644
+--- a/frontends/win32/src/main.rs
++++ b/frontends/win32/src/main.rs
+@@ -27,6 +27,7 @@ mod ui;
+ mod wake;
+ #[cfg(windows)]
+ mod window;
++mod xp;
+ 
+ #[cfg(windows)]
+ fn main() {
+diff --git a/frontends/win32/src/paint.rs b/frontends/win32/src/paint.rs
+index 1b76599..4b4b092 100644
+--- a/frontends/win32/src/paint.rs
++++ b/frontends/win32/src/paint.rs
+@@ -11,7 +11,7 @@ use windows::Win32::Graphics::Gdi::{
+     DT_END_ELLIPSIS, DT_LEFT, DT_NOPREFIX, DT_SINGLELINE, DT_VCENTER, HDC, HFONT, HGDIOBJ,
+     PS_SOLID, TRANSPARENT,
+ };
+-use windows::Win32::UI::HiDpi::SystemParametersInfoForDpi;
++use crate::ui::system_parameters_info_for_dpi;
+ use windows::Win32::UI::WindowsAndMessaging::{NONCLIENTMETRICSW, SPI_GETNONCLIENTMETRICS};
+ 
+ use crate::ui;
+@@ -178,7 +178,7 @@ pub fn title_font(dpi: u32) -> HFONT {
+         };
+         // SAFETY: `m` is sized for the call.
+         let font = unsafe {
+-            let _ = SystemParametersInfoForDpi(
++            let _ = system_parameters_info_for_dpi(
+                 SPI_GETNONCLIENTMETRICS.0,
+                 m.cbSize,
+                 Some(&mut m as *mut _ as *mut _),
+diff --git a/frontends/win32/src/ui.rs b/frontends/win32/src/ui.rs
+index c9f4ba5..f483964 100644
+--- a/frontends/win32/src/ui.rs
++++ b/frontends/win32/src/ui.rs
+@@ -10,7 +10,6 @@ use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+ use windows::Win32::UI::Accessibility::{
+     AutomationId_Property_GUID, CLSID_AccPropServices, IAccPropServices,
+ };
+-use windows::Win32::UI::HiDpi::{GetDpiForWindow, SystemParametersInfoForDpi};
+ use windows::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, IsWindowEnabled};
+ use windows::Win32::UI::WindowsAndMessaging::{
+     CreateWindowExW, GetWindowLongPtrW, GetWindowTextLengthW, GetWindowTextW, SendMessageW,
+@@ -187,7 +186,7 @@ pub fn scale(v: i32, dpi: u32) -> i32 {
+ 
+ pub fn dpi(hwnd: HWND) -> u32 {
+     // SAFETY: a plain query of a window we own.
+-    unsafe { GetDpiForWindow(hwnd) }.max(96)
++    unsafe { get_dpi_for_window(hwnd) }.max(96)
+ }
+ 
+ pub fn client(hwnd: HWND) -> RECT {
+@@ -224,7 +223,7 @@ fn cached_font(dpi: u32, mono: bool) -> HFONT {
+         };
+         // SAFETY: `m` is sized for the call.
+         let font = unsafe {
+-            let _ = SystemParametersInfoForDpi(
++            let _ = system_parameters_info_for_dpi(
+                 SPI_GETNONCLIENTMETRICS.0,
+                 m.cbSize,
+                 Some(&mut m as *mut _ as *mut _),
+@@ -264,3 +263,49 @@ pub fn free_fonts() {
+         }
+     });
+ }
++
++/// A function of user32.dll that Windows before 10 lacks.
++fn user32(name: windows::core::PCSTR) -> Option<unsafe extern "system" fn() -> isize> {
++    use windows::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
++    unsafe { GetProcAddress(GetModuleHandleW(windows::core::w!("user32.dll")).ok()?, name) }
++}
++
++/// GetDpiForWindow; before Windows 10, the screen's resolution.
++unsafe fn get_dpi_for_window(hwnd: HWND) -> u32 {
++    type F = unsafe extern "system" fn(HWND) -> u32;
++    if let Some(f) = user32(windows::core::s!("GetDpiForWindow")) {
++        return std::mem::transmute::<_, F>(f)(hwnd);
++    }
++    use windows::Win32::Graphics::Gdi::{GetDC, GetDeviceCaps, ReleaseDC, LOGPIXELSY};
++    let dc = GetDC(Some(hwnd));
++    let n = GetDeviceCaps(Some(dc), LOGPIXELSY);
++    ReleaseDC(Some(hwnd), dc);
++    n as u32
++}
++
++/// SystemParametersInfoForDpi for SPI_GETNONCLIENTMETRICS; before Windows 10, at the screen's resolution.
++pub unsafe fn system_parameters_info_for_dpi(
++    what: u32,
++    size: u32,
++    out: Option<*mut core::ffi::c_void>,
++    flags: u32,
++    dpi: u32,
++) -> bool {
++    type F = unsafe extern "system" fn(u32, u32, *mut core::ffi::c_void, u32, u32) -> i32;
++    let p = out.unwrap_or(std::ptr::null_mut());
++    if let Some(f) = user32(windows::core::s!("SystemParametersInfoForDpi")) {
++        return std::mem::transmute::<_, F>(f)(what, size, p, flags, dpi) != 0;
++    }
++    use windows::Win32::UI::WindowsAndMessaging::{
++        SystemParametersInfoW, SYSTEM_PARAMETERS_INFO_ACTION, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS,
++    };
++    // Windows XP takes only its own size, without Vista's iPaddedBorderWidth.
++    for n in [size, size - 4] {
++        *(p as *mut u32) = n;
++        let (a, f) = (SYSTEM_PARAMETERS_INFO_ACTION(what), SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(flags));
++        if SystemParametersInfoW(a, n, out, f).is_ok() {
++            return true;
++        }
++    }
++    false
++}
+diff --git a/frontends/win32/src/xp.rs b/frontends/win32/src/xp.rs
+new file mode 100644
+index 0000000..53ce1d9
+--- /dev/null
++++ b/frontends/win32/src/xp.rs
+@@ -0,0 +1,200 @@
++//! What Windows before Vista lacks: each newer function is looked up when called, with an older one in its place.
++
++use crate::ui;
++use std::path::PathBuf;
++use windows::core::{s, w, Interface, PCSTR, PCWSTR, PWSTR};
++use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
++use windows::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress, LoadLibraryW};
++use windows::Win32::UI::Controls::Dialogs::{
++    GetOpenFileNameW, OFN_EXPLORER, OFN_FILEMUSTEXIST, OFN_HIDEREADONLY, OFN_NOCHANGEDIR,
++    OPENFILENAMEW,
++};
++use windows::Win32::UI::Controls::TASKDIALOGCONFIG;
++use windows::Win32::UI::Shell::{
++    IShellItem, SHBrowseForFolderW, SHGetPathFromIDListW, BFFM_INITIALIZED, BFFM_SETSELECTIONW,
++    BIF_NEWDIALOGSTYLE, BIF_RETURNONLYFSDIRS, BROWSEINFOW,
++};
++use windows::Win32::UI::WindowsAndMessaging::{
++    DialogBoxIndirectParamW, EndDialog, SendMessageW, DLGTEMPLATE, IDCANCEL, WM_COMMAND,
++    WM_INITDIALOG,
++};
++
++#[link(name = "ole32")]
++extern "system" {
++    /// From ole32.dll: the windows crate takes it from combase.dll, of Windows 8.
++    #[link_name = "CoTaskMemFree"]
++    pub fn co_task_mem_free(p: *const core::ffi::c_void);
++}
++
++fn lookup(dll: PCWSTR, name: PCSTR) -> Option<unsafe extern "system" fn() -> isize> {
++    // SAFETY: both names are constants.
++    unsafe {
++        let m = GetModuleHandleW(dll).or_else(|_| LoadLibraryW(dll)).ok()?;
++        GetProcAddress(m, name)
++    }
++}
++
++/// SHCreateItemFromParsingName.
++pub fn shell_item(path: PCWSTR) -> Option<IShellItem> {
++    type F = unsafe extern "system" fn(
++        PCWSTR,
++        *const core::ffi::c_void,
++        *const windows::core::GUID,
++        *mut *mut core::ffi::c_void,
++    ) -> i32;
++    let f = lookup(w!("shell32.dll"), s!("SHCreateItemFromParsingName"))?;
++    let mut out = std::ptr::null_mut();
++    // SAFETY: the function's own signature; `out` is an interface when it succeeds.
++    unsafe {
++        let f = std::mem::transmute::<_, F>(f);
++        (f(path, std::ptr::null(), &IShellItem::IID, &mut out) >= 0)
++            .then(|| IShellItem::from_raw(out))
++    }
++}
++
++/// TaskDialogIndirect; None where there is none.
++pub fn task_dialog_indirect(cfg: &TASKDIALOGCONFIG) -> Option<i32> {
++    type F = unsafe extern "system" fn(
++        *const TASKDIALOGCONFIG,
++        *mut i32,
++        *mut i32,
++        *mut i32,
++    ) -> i32;
++    let f = lookup(w!("comctl32.dll"), s!("TaskDialogIndirect"))?;
++    let mut pressed = 0;
++    let no = std::ptr::null_mut();
++    // SAFETY: the function's own signature.
++    (unsafe { std::mem::transmute::<_, F>(f)(cfg, &mut pressed, no, no) } >= 0).then_some(pressed)
++}
++
++unsafe extern "system" fn ask_proc(h: HWND, msg: u32, wp: WPARAM, _: LPARAM) -> isize {
++    match msg {
++        WM_INITDIALOG => 1,
++        WM_COMMAND => {
++            let _ = EndDialog(h, (wp.0 & 0xffff) as isize);
++            1
++        }
++        _ => 0,
++    }
++}
++
++/// A Task Dialog's place: the message over one button per choice (ids from `first`), then Cancel; the id pressed.
++pub fn ask(
++    owner: HWND,
++    title: &str,
++    message: &str,
++    buttons: &[String],
++    first: i32,
++    cancel: bool,
++) -> i32 {
++    const WIDTH: i16 = 230;
++    let lines: usize = message.lines().map(|l| l.chars().count() / 50 + 1).sum();
++    let text_h = (lines.max(1) * 8 + 4) as i16;
++    let n = buttons.len() as i16 + cancel as i16;
++    let height = 7 + text_h + 6 + n * 18 + 4;
++    let mut t: Vec<u16> = Vec::new();
++    let long = |t: &mut Vec<u16>, v: u32| t.extend([v as u16, (v >> 16) as u16]);
++    // WS_POPUP, WS_CAPTION, WS_SYSMENU; DS_MODALFRAME, DS_SETFONT, DS_CENTER
++    long(&mut t, 0x8000_0000 | 0x00C8_0000 | 0x80 | 0x40 | 0x800);
++    long(&mut t, 0);
++    t.extend([1 + n as u16, 0, 0, WIDTH as u16, height as u16, 0, 0]);
++    t.extend(ui::wide(title));
++    t.push(8);
++    t.extend(ui::wide("MS Shell Dlg"));
++    let mut item = |style: u32, y: i16, h: i16, id: u16, class: u16, text: &str| {
++        if t.len() % 2 == 1 {
++            t.push(0);
++        }
++        long(&mut t, 0x5000_0000 | style);
++        long(&mut t, 0);
++        t.extend([7, y as u16, (WIDTH - 14) as u16, h as u16, id, 0xFFFF, class]);
++        t.extend(ui::wide(text));
++        t.push(0);
++    };
++    // SS_NOPREFIX; WS_TABSTOP with BS_DEFPUSHBUTTON on the first
++    item(0x80, 7, text_h, 0xFFFF, 0x82, message);
++    let mut y = 7 + text_h + 6;
++    for (i, b) in buttons.iter().enumerate() {
++        let default = (i == 0 && !cancel) as u32;
++        item(0x1_0000 | default, y, 15, (first + i as i32) as u16, 0x80, b);
++        y += 18;
++    }
++    if cancel {
++        item(0x1_0001, y, 15, IDCANCEL.0 as u16, 0x80, "Cancel");
++    }
++    // The template has to lie on four bytes.
++    let words: Vec<u32> = t
++        .chunks(2)
++        .map(|c| c[0] as u32 | (c.get(1).copied().unwrap_or(0) as u32) << 16)
++        .collect();
++    // SAFETY: `words` is a whole dialog template and outlives the modal call.
++    unsafe {
++        DialogBoxIndirectParamW(
++            None,
++            words.as_ptr() as *const DLGTEMPLATE,
++            Some(owner),
++            Some(ask_proc),
++            LPARAM(0),
++        ) as i32
++    }
++}
++
++unsafe extern "system" fn browse_proc(h: HWND, msg: u32, _: LPARAM, start: LPARAM) -> i32 {
++    if msg == BFFM_INITIALIZED && start.0 != 0 {
++        SendMessageW(h, BFFM_SETSELECTIONW, Some(WPARAM(1)), Some(start));
++    }
++    0
++}
++
++/// The folder picker of Windows XP.
++pub fn browse_folder(owner: HWND, title: &str, start: Option<&PathBuf>) -> Option<PathBuf> {
++    let title = ui::wide(title);
++    let start = start.map(|p| ui::wide(&p.display().to_string()));
++    let mut name = [0u16; 260];
++    let info = BROWSEINFOW {
++        hwndOwner: owner,
++        pszDisplayName: PWSTR(name.as_mut_ptr()),
++        lpszTitle: PCWSTR(title.as_ptr()),
++        ulFlags: BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE,
++        lpfn: Some(browse_proc),
++        lParam: LPARAM(start.as_ref().map_or(0, |s| s.as_ptr() as isize)),
++        ..Default::default()
++    };
++    // SAFETY: every string in `info` outlives the modal call; the list is freed once read.
++    unsafe {
++        let list = SHBrowseForFolderW(&info);
++        if list.is_null() {
++            return None;
++        }
++        let mut path = [0u16; 260];
++        let ok = SHGetPathFromIDListW(list, &mut path).as_bool();
++        co_task_mem_free(list as *const _);
++        ok.then(|| from_wide(&path))
++    }
++}
++
++/// The file picker of Windows XP.
++pub fn open_file(owner: HWND, title: &str, start: Option<&PathBuf>) -> Option<PathBuf> {
++    let title = ui::wide(title);
++    let start = start.map(|p| ui::wide(&p.display().to_string()));
++    let mut path = vec![0u16; 4096];
++    let mut o = OPENFILENAMEW {
++        lStructSize: std::mem::size_of::<OPENFILENAMEW>() as u32,
++        hwndOwner: owner,
++        lpstrFile: PWSTR(path.as_mut_ptr()),
++        nMaxFile: path.len() as u32,
++        lpstrInitialDir: PCWSTR(start.as_ref().map_or(std::ptr::null(), |s| s.as_ptr())),
++        lpstrTitle: PCWSTR(title.as_ptr()),
++        Flags: OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_HIDEREADONLY | OFN_NOCHANGEDIR,
++        ..Default::default()
++    };
++    // SAFETY: every string in `o` outlives the modal call.
++    unsafe { GetOpenFileNameW(&mut o) }
++        .as_bool()
++        .then(|| from_wide(&path))
++}
++
++fn from_wide(s: &[u16]) -> PathBuf {
++    let n = s.iter().position(|&c| c == 0).unwrap_or(s.len());
++    PathBuf::from(String::from_utf16_lossy(&s[..n]))
++}

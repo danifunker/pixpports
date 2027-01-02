@@ -1,0 +1,18 @@
+--- a/win32/popen.c	2027-01-01 19:40:52.674559653 -0500
++++ b/win32/popen.c	2027-01-01 19:40:52.676219336 -0500
+@@ -37,13 +37,13 @@
+ 		name = xasprintf("\\\\.\\pipe\\bb_pipe.%d.%d", getpid(), ++count);
+ 
+ 		p->pipe[ip] = CreateNamedPipe(name,
+-							PIPE_ACCESS_DUPLEX|FILE_FLAG_OVERLAPPED,
++							PIPE_ACCESS_DUPLEX, /* pixpports: not overlapped, it is read without */
+ 							PIPE_TYPE_BYTE|PIPE_WAIT,
+ 							1, 4096, 4096, 0, &sa);
+ 
+ 		p->pipe[ic] = CreateFile(name, GENERIC_READ|GENERIC_WRITE, 0, &sa,
+ 									OPEN_EXISTING,
+-									FILE_ATTRIBUTE_NORMAL|FILE_FLAG_OVERLAPPED,
++									FILE_ATTRIBUTE_NORMAL,
+ 									NULL);
+ 		free(name);
+ 	}

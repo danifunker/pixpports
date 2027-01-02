@@ -1,0 +1,11 @@
+--- a/curl-8.24.0/lib/curl_setup.h	2026-12-09 01:46:17.000000000 -0500
++++ b/curl-8.24.0/lib/curl_setup.h	2027-01-01 17:52:10.720294898 -0500
+@@ -155,7 +155,7 @@
+ #endif /* HAVE_CONFIG_H */
+ 
+ #ifdef _WIN32
+-#  if defined(_WIN32_WINNT) && (_WIN32_WINNT < 0x0600)
++#  if defined(_WIN32_WINNT) && (_WIN32_WINNT < 0x0501) /* pixpports: xpcompat.h has what Vista added */
+ #    error The minimum build target is Windows Vista (0x0600)
+ #  endif
+ 

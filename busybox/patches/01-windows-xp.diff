@@ -1,0 +1,11 @@
+--- a/include/platform.h	2027-01-01 18:50:26.759957918 -0500
++++ b/include/platform.h	2027-01-01 18:50:26.776962484 -0500
+@@ -27,6 +27,8 @@
+ #if defined __GNUC__ && defined __GNUC_MINOR__
+ # define __GNUC_PREREQ(maj, min) \
+ 		((__GNUC__ << 16) + __GNUC_MINOR__ >= ((maj) << 16) + (min))
++#elif defined(__clang__) /* pixpports: clang for Microsoft's headers does not say that it is GNU C too */
++# define __GNUC_PREREQ(maj, min) ((maj) * 100 + (min) <= 499)
+ #else
+ # define __GNUC_PREREQ(maj, min) 0
+ #endif

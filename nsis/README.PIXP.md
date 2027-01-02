@@ -5,7 +5,7 @@ machine that builds; the installers run on the port. Licence: zlib/libpng, and t
 module, with its exception for installers (NSIS's `COPYING`).
 
     ./build.sh                  # out/nsis: makensis, and the stubs and plug-ins of both ports
-    ./make-installers.sh        # out/installers: Notepad++ and DOSBox
+    ./make-installers.sh        # out/installers: Notepad++, DOSBox, MuPDF and legcon
 
 A script of one's own starts with `Target arm64-unicode` or `Target arm-unicode`, or includes `scripts/pixp.nsh`, which
 has the pages and the entry in Add or Remove Programs (`scripts/dosbox.nsi` is the short example):
@@ -26,4 +26,7 @@ Plug-ins: System, nsDialogs, UserInfo, LangDLL, StartMenu, nsExec.
 
 In QEMU on both ports (2027-01-01), not on a real board: every page of DOSBox's installer to the start of the program from
 the last one, both installers with `/S`, and both uninstallers, which leave nothing. `System::Call`: Notepad++'s
-installer asks the system with it whether the program is open, and then refuses (exit code 2 with `/S`).
+installer asks the system with it whether the program is open, and then refuses (exit code 2 with `/S`). MuPDF's and legcon's: `/S` on both ports,
+and their uninstallers on ARM64.
+
+Every installer puts the licences of what is in the program in `licenses` (`../common/licenses.sh`).

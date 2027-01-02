@@ -46,6 +46,9 @@ Section "Notepad++" SecMain
     File "${SRC}/readme.txt"
     File "${SRC}/license.txt"
     File "${SRC}/README.PIXP.md"
+    SetOutPath "$INSTDIR\licenses"
+    File "${SRC}/licenses/*.txt"
+    SetOutPath "$INSTDIR"
     SetOverwrite off
     File "${SRC}/shortcuts.xml"
     SetOverwrite on
@@ -115,6 +118,8 @@ Section "Uninstall"
     RMDir "$INSTDIR\userDefineLangs"
     RMDir "$INSTDIR\localization"
     RMDir "$INSTDIR\themes"
+    Delete "$INSTDIR\licenses\*.txt"
+    RMDir "$INSTDIR\licenses"
     RMDir "$INSTDIR\plugins"
     RMDir "$INSTDIR"
     DeleteRegKey HKLM "Software\Classes\*\shell\Notepad++"
