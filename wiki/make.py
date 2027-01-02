@@ -63,7 +63,7 @@ All of it in QEMU, on both ports; **nothing on a real Raspberry Pi yet**. [[Stat
 
 - [[Releases]]: the list of releases, and how to add one
 - [[Status]]: what was tested
-- [[PiXPMon]]: pictures of it
+- [[PiXPMon]]: how to use it, with pictures
 - [Repository]({URL}): patches, build scripts, and a README for each port
 '''
 open(H + '/Home.md', 'w').write(head + rows + tail)

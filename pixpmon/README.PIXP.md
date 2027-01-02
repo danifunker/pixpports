@@ -7,7 +7,9 @@ Licence: MIT.
 Written for this port. From [openprocmon](https://github.com/progmboy/openprocmon) (MIT) come the names of the operations and the way the filter works; its driver
 needs a newer Windows.
 
-![The list: what Notepad does as it starts](pictures/list.png)
+In the pictures here, Notepad is only an example of a program to watch. This is the list with everything Notepad did as it started, and the other programs filtered out:
+
+![The list, showing only what Notepad did](pictures/list.png)
 
 Start `pixpmon.exe` as an administrator. Each line has the time, the program, the operation, the path, the result and more about it.
 
@@ -20,11 +22,15 @@ Start `pixpmon.exe` as an administrator. Each line has the time, the program, th
 | Ctrl+J | open the key in Regedit, or the folder |
 | Ctrl+S | save as CSV |
 
-The filter, here for Notepad alone, and one event with all there is about it:
+To see one program alone, add a rule to the filter (Ctrl+L), like the last one here, for `notepad.exe`. Ctrl+R takes your rules away again:
 
-![The filter](pictures/filter.png)
+![The filter window, with a rule for notepad.exe added at the bottom](pictures/filter.png)
 
-![One event](pictures/event.png)
+Double-click a line to see all of it. Here Notepad read a value of the registry:
+
+![The details of one line](pictures/event.png)
+
+The same step by step: [the wiki](https://github.com/danifunker/pixpports/wiki/PiXPMon).
 
 Without its window: `pixpmon.exe /save FILE.csv /seconds 30` (`/all`: without the filter).
 
