@@ -15,6 +15,8 @@ Left out: Tk (`tkinter`, IDLE, `turtle`), `msilib`, and Bluetooth sockets.
   unless you compile them for this port: the ready ones on PyPI are for newer Windows. So are the `.exe` files that pip makes in
   `Scripts`; use `python -m NAME`.
 
+The files of 2027-01-02 replace those of 2027-01-01, in which `python -m http.server` could not start without an address (`-b`).
+
 ## Known faults
 
 With a `-c` or script that ends while an `asyncio` connection is open, a "loop is closed" message appears: so it does on any Windows with 3.9.
@@ -43,7 +45,7 @@ The sources are fetched once and checked.
 ## Runs
 
 In QEMU on both ports (2027-01-01), not on a real board: the installer and uninstaller; SQLite, compression, `ctypes` with callbacks, `subprocess`, sockets,
-`asyncio`, `venv`; on ARM64 HTTPS, with three kinds of bad certificate refused, and pip.
+`asyncio`, `venv`, the web server of `http.server`; on ARM64 HTTPS, with three kinds of bad certificate refused, and pip.
 
 Of Python's own tests some 40 files were run on ARM64 and 20 on 32-bit ARM, not the rest. What fails in them: the numbers above; IPv6, which XP has not installed;
 a list of handles for `subprocess`; two checks of `asyncio` and one of `concurrent.futures`, which may be the slow emulator and were not looked into.
