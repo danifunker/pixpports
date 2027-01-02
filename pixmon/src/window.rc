@@ -1,0 +1,72 @@
+#include <windows.h>
+#include "window.h"
+IDI_APP ICON "pixmon.ico"
+1 24 "pixmon.manifest"
+IDR_MENU MENU
+{
+    POPUP "&File" { MENUITEM "&Save as CSV...\tCtrl+S", ID_SAVE  MENUITEM SEPARATOR  MENUITEM "E&xit", ID_EXIT }
+    POPUP "&Edit" { MENUITEM "&Copy\tCtrl+C", ID_COPY  MENUITEM "&Find...\tCtrl+F", ID_FIND  MENUITEM "Find &next\tF3", ID_FINDNEXT  MENUITEM "Find &previous\tShift+F3", ID_FINDPREV  MENUITEM SEPARATOR  MENUITEM "C&lear the list\tCtrl+X", ID_CLEAR }
+    POPUP "E&vent" { MENUITEM "&Capture\tCtrl+E", ID_CAPTURE  MENUITEM "Follow the &last event\tCtrl+A", ID_SCROLL  MENUITEM SEPARATOR  MENUITEM "&Properties...\tEnter", ID_EVENT  MENUITEM "&Jump to\tCtrl+J", ID_JUMP  MENUITEM SEPARATOR  MENUITEM "&Registry", ID_REG  MENUITEM "&Files", ID_FILES  MENUITEM "&Processes", ID_PROC }
+    POPUP "Fi&lter" { MENUITEM "&Filter...\tCtrl+L", ID_FILTER  MENUITEM "&Reset the filter\tCtrl+R", ID_RESET }
+    POPUP "&Window" { MENUITEM "Always on &top", ID_TOP }
+    POPUP "&Help" { MENUITEM "&About PixMon...", ID_ABOUT }
+}
+IDR_ACCEL ACCELERATORS
+{
+    "S", ID_SAVE, VIRTKEY, CONTROL
+    "C", ID_COPY, VIRTKEY, CONTROL
+    "F", ID_FIND, VIRTKEY, CONTROL
+    VK_F3, ID_FINDNEXT, VIRTKEY
+    VK_F3, ID_FINDPREV, VIRTKEY, SHIFT
+    "X", ID_CLEAR, VIRTKEY, CONTROL
+    "E", ID_CAPTURE, VIRTKEY, CONTROL
+    "A", ID_SCROLL, VIRTKEY, CONTROL
+    "J", ID_JUMP, VIRTKEY, CONTROL
+    "L", ID_FILTER, VIRTKEY, CONTROL
+    "R", ID_RESET, VIRTKEY, CONTROL
+}
+IDD_FILTER DIALOGEX 0, 0, 380, 226
+STYLE DS_MODALFRAME | DS_SHELLFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "PixMon filter"
+FONT 8, "MS Shell Dlg 2"
+{
+    LTEXT "Show events of which:", -1, 7, 7, 200, 8
+    COMBOBOX ID_COLUMN, 7, 19, 66, 120, CBS_DROPDOWNLIST | WS_TABSTOP | WS_VSCROLL
+    COMBOBOX ID_RELATION, 77, 19, 62, 120, CBS_DROPDOWNLIST | WS_TABSTOP | WS_VSCROLL
+    EDITTEXT ID_VALUE, 143, 19, 162, 13, ES_AUTOHSCROLL
+    LTEXT "then", -1, 309, 21, 16, 8
+    COMBOBOX ID_ACTION, 327, 19, 46, 80, CBS_DROPDOWNLIST | WS_TABSTOP
+    PUSHBUTTON "&Remove", ID_REMOVE, 267, 38, 50, 14
+    PUSHBUTTON "&Add", ID_ADD, 323, 38, 50, 14
+    CONTROL "", ID_RULES, "SysListView32", LVS_REPORT | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP, 7, 57, 366, 143
+    LTEXT "Exclude goes before Include. A rule is on if its box is ticked.", -1, 7, 209, 240, 8
+    DEFPUSHBUTTON "OK", IDOK, 267, 206, 50, 14
+    PUSHBUTTON "Cancel", IDCANCEL, 323, 206, 50, 14
+}
+IDD_EVENT DIALOGEX 0, 0, 340, 210
+STYLE DS_MODALFRAME | DS_SHELLFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Event"
+FONT 8, "MS Shell Dlg 2"
+{
+    EDITTEXT ID_TEXT, 7, 7, 326, 178, ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL
+    PUSHBUTTON "&Previous", ID_PREV, 7, 190, 50, 14
+    PUSHBUTTON "&Next", ID_NEXT, 61, 190, 50, 14
+    DEFPUSHBUTTON "Close", IDOK, 283, 190, 50, 14
+}
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+{
+    BLOCK "StringFileInfo" { BLOCK "040904b0" {
+        VALUE "FileDescription", "PixMon: watches registry, files and processes"
+        VALUE "FileVersion", "1.0"
+        VALUE "InternalName", "pixmon.exe"
+        VALUE "LegalCopyright", "MIT licence; after openprocmon, Copyright (c) 2019 progmboy"
+        VALUE "OriginalFilename", "pixmon.exe"
+        VALUE "ProductName", "PixMon"
+        VALUE "ProductVersion", "1.0"
+    } }
+    BLOCK "VarFileInfo" { VALUE "Translation", 0x409, 1200 }
+}

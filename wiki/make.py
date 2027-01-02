@@ -17,6 +17,14 @@ APPS = [
  ('npp', '7.9.2', 'Notepad++ 7.9.2', 'text editor; the last version for Windows XP', 'GPL 2 or later; Scintilla, Boost', 'https://notepad-plus-plus.org/', 1, '2027-01-01'),
  ('python', '3.9.25', 'Python 3.9.25', 'the programming language, with OpenSSL 3.5, SQLite and pip; without Tk', 'PSF licence; OpenSSL Apache 2.0, others free', 'https://www.python.org/', 1, '2027-01-01'),
  ('vlc', '3.0.22', 'VLC 3.0.22', 'video and sound player, with a simple window in place of the Qt one', 'GPL 2 or later; FFmpeg LGPL 2.1, FreeType, libdvbpsi, zlib', 'https://www.videolan.org/vlc/', 1, '2027-01-01'),
+ ('sqlite', '3.55.0', 'SQLite 3.55.0', 'the database: command line, sqldiff and library', 'public domain', 'https://www.sqlite.org/', 1, '2027-01-02'),
+ ('windirstat', '1.1.2', 'WinDirStat 1.1.2', 'shows what fills a disk', 'GPL 2', 'https://windirstat.net/', 1, '2027-01-02'),
+ ('winmerge', '2011', 'WinMerge 2011', 'compares and merges files and folders', 'GPL 2 or later', 'https://github.com/datadiode/winmerge2011', 1, '2027-01-02'),
+ ('frhed', '1.0.25', 'frhed 1.0.25', 'hex editor', 'GPL 2 or later', 'https://github.com/datadiode/frhed', 1, '2027-01-02'),
+ ('prochacker', '2.39', 'Process Hacker 2.39', 'processes, services and connections', 'GPL 3 or later', 'https://github.com/winsiderss/systeminformer', 1, '2027-01-02'),
+ ('filezilla', '3.9.0.5', 'FileZilla 3.9.0.5', 'FTP, FTPS and SFTP; the last version for Windows XP, with newer encryption', 'GPL 2 or later; wxWidgets, GnuTLS LGPL 2.1, GMP and Nettle LGPL 3, PuTTY MIT', 'https://filezilla-project.org/', 1, '2027-01-02'),
+ ('git', '2.98.0', 'Git Bash (Git 2.98.0)', 'Git, with a Unix shell and SSH', 'GPL 2; PuTTY MIT, curl, Mbed TLS Apache 2.0', 'https://git-scm.com/', 1, '2027-01-02'),
+ ('pixmon', '1.0', 'PixMon 1.0', 'shows what programs do with the registry and files, like Regmon and Filemon', 'MIT', 'https://github.com/danifunker/pixpports/tree/main/pixmon', 1, '2027-01-02'),
 ]
 ELSEWHERE = {'dosbox-r4494-pixpsp1-arm64.zip': 1046152, 'dosbox-r4494-pixpsp1-arm32.zip': 989561}   # (published before package.sh)
 def size(n):

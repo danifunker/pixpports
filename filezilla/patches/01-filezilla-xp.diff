@@ -1,0 +1,485 @@
+--- a/filezilla/src/engine/ControlSocket.cpp
++++ b/filezilla/src/engine/ControlSocket.cpp
+@@ -11,7 +11,7 @@
+ #include <wx/file.h>
+ #include <wx/filename.h>
+ 
+-#ifndef __WXMSW__
++#if 1 // (normaliz.dll is not in Windows XP)
+ #include <idna.h>
+ extern "C" {
+ #include <idn-free.h>
+@@ -263,7 +263,7 @@
+ 
+ wxString CControlSocket::ConvertDomainName(wxString const& domain)
+ {
+-#ifdef __WXMSW__
++#if 0
+ 	int len = IdnToAscii(IDN_ALLOW_UNASSIGNED, domain, domain.size() + 1, 0, 0);
+ 	if( !len ) {
+ 		LogMessage(MessageType::Debug_Warning, _T("Could not convert domain name"));
+--- a/filezilla/src/engine/local_filesys.cpp
++++ b/filezilla/src/engine/local_filesys.cpp
+@@ -755,7 +755,10 @@
+ 	if (hFile != INVALID_HANDLE_VALUE) {
+ 		DWORD const size = 1024;
+ 		wxChar out[size];
+-		DWORD ret = GetFinalPathNameByHandle(hFile, out, size, 0);
++		// (not on Windows XP, which has no symbolic links either)
++		typedef DWORD (WINAPI *final_path_t)(HANDLE, LPWSTR, DWORD, DWORD);
++		final_path_t final_path = reinterpret_cast<final_path_t>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "GetFinalPathNameByHandleW"));
++		DWORD ret = final_path ? final_path(hFile, out, size, 0) : 0;
+ 		if (ret > 0 && ret < size) {
+ 			target = out;
+ 		}
+--- a/filezilla/src/engine/sftpcontrolsocket.cpp
++++ b/filezilla/src/engine/sftpcontrolsocket.cpp
+@@ -37,11 +37,7 @@
+ {
+ 	sftpEvent type;
+ 	wxString text;
+-	union
+-	{
+-		sftpRequestTypes reqType;
+-		int value;
+-	};
++	int value;
+ };
+ 
+ DECLARE_EVENT_TYPE(fzEVT_SFTP, -1)
+@@ -211,8 +207,28 @@
+ 
+ 			switch(eventType)
+ 			{
+-			case sftpEvent::Reply:
+ 			case sftpEvent::Listentry:
++				{
++					// The line of ls -l, then the time and the name by themselves
++					sftp_message* message = new sftp_message;
++					message->type = eventType;
++					message->text = ReadLine(pInputStream, error).c_str();
++					if (!error)
++						ReadLine(pInputStream, error);
++					if (!error)
++						ReadLine(pInputStream, error);
++					if (error)
++					{
++						delete message;
++						goto loopexit;
++					}
++					SendMessage(message);
++				}
++				break;
++			case sftpEvent::Reply:
++			case sftpEvent::Info:
++			case sftpEvent::AskPassword:
++			case sftpEvent::KexCurve:
+ 			case sftpEvent::RequestPreamble:
+ 			case sftpEvent::RequestInstruction:
+ 			case sftpEvent::Done:
+@@ -238,34 +254,24 @@
+ 					SendMessage(message);
+ 				}
+ 				break;
+-			case sftpEvent::Request:
++			case sftpEvent::AskHostkey:
++			case sftpEvent::AskHostkeyChanged:
++			case sftpEvent::AskHostkeyBetteralg:
+ 				{
+-					const wxString& line = ReadLine(pInputStream, error);
+-					if (error || line.empty())
+-						goto loopexit;
+-					int requestType = line[0] - '0';
+-					if (requestType == sftpReqHostkey || requestType == sftpReqHostkeyChanged)
+-					{
+-						const wxString& strPort = ReadLine(pInputStream, error);
+-						if (error)
+-							goto loopexit;
+-						long port = 0;
+-						if (!strPort.ToLong(&port))
+-							goto loopexit;
+-						const wxString& fingerprint = ReadLine(pInputStream, error);
+-						if (error)
+-							goto loopexit;
+-
+-						m_pOwner->SendAsyncRequest(new CHostKeyNotification(line.Mid(1), port, fingerprint, requestType == sftpReqHostkeyChanged));
+-					}
+-					else if (requestType == sftpReqPassword)
++					// Host and port; the fingerprint came with the event Hostkey
++					sftp_message* message = new sftp_message;
++					message->type = eventType;
++					message->text = ReadLine(pInputStream, error).c_str();
++					long port = 0;
++					if (!error)
++						ReadLine(pInputStream, error).ToLong(&port);
++					message->value = port;
++					if (error)
+ 					{
+-						sftp_message* message = new sftp_message;
+-						message->type = eventType;
+-						message->reqType = sftpReqPassword;
+-						message->text = line.Mid(1).c_str();
+-						SendMessage(message);
++						delete message;
++						goto loopexit;
+ 					}
++					SendMessage(message);
+ 				}
+ 				break;
+ 			case sftpEvent::Recv:
+@@ -278,8 +284,7 @@
+ 					SendMessage(message);
+ 				}
+ 				break;
+-			case sftpEvent::Read:
+-			case sftpEvent::Write:
++			case sftpEvent::Transfer:
+ 				{
+ 					sftp_message* message = new sftp_message;
+ 					message->type = eventType;
+@@ -630,6 +635,7 @@
+ 		case sftpEvent::Error:
+ 			LogMessageRaw(MessageType::Error, message->text);
+ 			break;
++		case sftpEvent::Info:
+ 		case sftpEvent::Verbose:
+ 			LogMessageRaw(MessageType::Debug_Info, message->text);
+ 			break;
+@@ -644,68 +650,73 @@
+ 		case sftpEvent::RequestInstruction:
+ 			m_requestInstruction = message->text;
+ 			break;
+-		case sftpEvent::Request:
+-			switch(message->reqType)
++		case sftpEvent::AskHostkey:
++		case sftpEvent::AskHostkeyChanged:
++			if (message->value <= 0 || message->value > 65535)
+ 			{
+-			case sftpReqPassword:
+-				if (!m_pCurOpData || m_pCurOpData->opId != Command::connect)
+-				{
+-					LogMessage(MessageType::Debug_Warning, _T("sftpReqPassword outside connect operation, ignoring."));
+-					break;
+-				}
++				DoClose(FZ_REPLY_INTERNALERROR);
++				for (;iter != messages.end(); ++iter)
++					delete *iter;
++				return;
++			}
++			SendAsyncRequest(new CHostKeyNotification(message->text, message->value, m_sftpEncryptionDetails.hostKey, message->type == sftpEvent::AskHostkeyChanged));
++			break;
++		case sftpEvent::AskHostkeyBetteralg:
++			SendCommand(_T("y"));
++			break;
++		case sftpEvent::AskPassword:
++			if (!m_pCurOpData || m_pCurOpData->opId != Command::connect)
++			{
++				LogMessage(MessageType::Debug_Warning, _T("sftpReqPassword outside connect operation, ignoring."));
++				break;
++			}
+ 
+-				if (m_pCurrentServer->GetLogonType() == INTERACTIVE)
+-				{
+-					wxString challenge;
+-					if (!m_requestPreamble.empty())
+-						challenge += m_requestPreamble + _T("\n");
+-					if (!m_requestInstruction.empty())
+-						challenge += m_requestInstruction + _T("\n");
+-					if (message->text != _T("Password:"))
+-						challenge += message->text;
+-					CInteractiveLoginNotification *pNotification = new CInteractiveLoginNotification(challenge);
+-					pNotification->server = *m_pCurrentServer;
++			if (m_pCurrentServer->GetLogonType() == INTERACTIVE)
++			{
++				wxString challenge;
++				if (!m_requestPreamble.empty())
++					challenge += m_requestPreamble + _T("\n");
++				if (!m_requestInstruction.empty())
++					challenge += m_requestInstruction + _T("\n");
++				if (message->text != _T("Password:"))
++					challenge += message->text;
++				CInteractiveLoginNotification *pNotification = new CInteractiveLoginNotification(challenge);
++				pNotification->server = *m_pCurrentServer;
+ 
+-					SendAsyncRequest(pNotification);
+-				}
+-				else
+-				{
+-					CSftpConnectOpData *pData = reinterpret_cast<CSftpConnectOpData*>(m_pCurOpData);
++				SendAsyncRequest(pNotification);
++			}
++			else
++			{
++				CSftpConnectOpData *pData = reinterpret_cast<CSftpConnectOpData*>(m_pCurOpData);
+ 
+-					const wxString newChallenge = m_requestPreamble + _T("\n") + m_requestInstruction + message->text;
++				const wxString newChallenge = m_requestPreamble + _T("\n") + m_requestInstruction + message->text;
+ 
+-					if (pData->pLastChallenge)
+-					{
+-						// Check for same challenge. Will most likely fail as well, so abort early.
+-						if (*pData->pLastChallenge == newChallenge)
+-							LogMessage(MessageType::Error, _("Authentication failed."));
+-						else
+-							LogMessage(MessageType::Error, _("Server sent an additional login prompt. You need to use the interactive login type."));
+-						DoClose(FZ_REPLY_CRITICALERROR | FZ_REPLY_PASSWORDFAILED);
++				if (pData->pLastChallenge)
++				{
++					// Check for same challenge. Will most likely fail as well, so abort early.
++					if (*pData->pLastChallenge == newChallenge)
++						LogMessage(MessageType::Error, _("Authentication failed."));
++					else
++						LogMessage(MessageType::Error, _("Server sent an additional login prompt. You need to use the interactive login type."));
++					DoClose(FZ_REPLY_CRITICALERROR | FZ_REPLY_PASSWORDFAILED);
+ 
+-						for (;iter != messages.end(); ++iter)
+-							delete *iter;
+-						return;
+-					}
++					for (;iter != messages.end(); ++iter)
++						delete *iter;
++					return;
++				}
+ 
+-					pData->pLastChallenge = new wxString(newChallenge);
++				pData->pLastChallenge = new wxString(newChallenge);
+ 
+-					const wxString pass = m_pCurrentServer->GetPass();
+-					wxString show = _T("Pass: ");
+-					show.Append('*', pass.Length());
+-					SendCommand(pass, show);
+-				}
+-				break;
+-			default:
+-				wxFAIL_MSG(_T("given notification codes should have been handled by thread"));
+-				break;
++				const wxString pass = m_pCurrentServer->GetPass();
++				wxString show = _T("Pass: ");
++				show.Append('*', pass.Length());
++				SendCommand(pass, show);
+ 			}
+ 			break;
+ 		case sftpEvent::Listentry:
+ 			ListParseEntry(message->text);
+ 			break;
+-		case sftpEvent::Read:
+-		case sftpEvent::Write:
++		case sftpEvent::Transfer:
+ 			{
+ 				if (m_pTransferStatus && !m_pTransferStatus->madeProgress)
+ 				{
+@@ -746,6 +757,9 @@
+ 		case sftpEvent::KexHash:
+ 			m_sftpEncryptionDetails.kexHash = message->text;
+ 			break;
++		case sftpEvent::KexCurve:
++			m_sftpEncryptionDetails.kexAlgorithm += _T(" (") + message->text + _T(")");
++			break;
+ 		case sftpEvent::CipherClientToServer:
+ 			m_sftpEncryptionDetails.cipherClientToServer = message->text;
+ 			break;
+@@ -2720,7 +2734,7 @@
+ 			b = INT_MAX;
+ 		else
+ 			b = bytes.GetLo();
+-		AddToStream(wxString::Format(_T("-%d%d\n"), (int)direction, b));
++		AddToStream(wxString::Format(_T("-%d%d,%d\n"), (int)direction, b, m_pEngine->GetOptions()->GetOptionVal(OPTION_SPEEDLIMIT_INBOUND + static_cast<int>(direction))));
+ 		UpdateUsage(direction, b);
+ 	}
+ 	else if (bytes == 0)
+--- a/filezilla/src/engine/sftpcontrolsocket.h
++++ b/filezilla/src/engine/sftpcontrolsocket.h
+@@ -10,20 +10,23 @@
+ 	Done,
+ 	Error,
+ 	Verbose,
++	Info,
+ 	Status,
+ 	Recv,
+ 	Send,
+-	Close,
+-	Request,
+ 	Listentry,
+-	Read,
+-	Write,
++	AskHostkey,
++	AskHostkeyChanged,
++	AskHostkeyBetteralg,
++	AskPassword,
++	Transfer,
+ 	RequestPreamble,
+ 	RequestInstruction,
+ 	UsedQuotaRecv,
+ 	UsedQuotaSend,
+ 	KexAlgorithm,
+ 	KexHash,
++	KexCurve,
+ 	CipherClientToServer,
+ 	CipherServerToClient,
+ 	MacClientToServer,
+@@ -33,14 +36,6 @@
+ 	max = Hostkey
+ };
+ 
+-enum sftpRequestTypes
+-{
+-	sftpReqPassword,
+-	sftpReqHostkey,
+-	sftpReqHostkeyChanged,
+-	sftpReqUnknown
+-};
+-
+ class CSftpInputThread;
+ class CSftpControlSocket : public CControlSocket, public CRateLimiterObject
+ {
+--- a/filezilla/src/engine/socket.cpp
++++ b/filezilla/src/engine/socket.cpp
+@@ -2,12 +2,12 @@
+ #ifdef __WXMSW__
+   // MinGW needs this for getaddrinfo
+   #if defined(_WIN32_WINNT)
+-    #if _WIN32_WINNT < 0x0600
++    #if _WIN32_WINNT < 0x0502
+       #undef _WIN32_WINNT
+-      #define _WIN32_WINNT 0x0600
++      #define _WIN32_WINNT 0x0502
+     #endif
+   #else
+-    #define _WIN32_WINNT 0x0600
++    #define _WIN32_WINNT 0x0502
+   #endif
+   #include <winsock2.h>
+   #include <ws2tcpip.h>
+--- a/filezilla/src/include/setup.h
++++ b/filezilla/src/include/setup.h
+@@ -23,19 +23,19 @@
+     #define _WIN32_IE 0x0600
+   #endif
+ 
+-  // Windows Vista or higher
++  // Windows XP
+   #ifndef _WIN32_WINNT
+-    #define _WIN32_WINNT 0x0600
+-  #elif _WIN32_WINNT < 0x0600
++    #define _WIN32_WINNT 0x0502
++  #elif _WIN32_WINNT < 0x0502
+     #undef _WIN32_WINNT
+-    #define _WIN32_WINNT 0x0600
++    #define _WIN32_WINNT 0x0502
+   #endif
+ 
+-  // Windows Vista or higher
++  // Windows XP
+   #ifndef WINVER
+-    #define WINVER 0x0600
+-  #elif WINVER < 0x0600
++    #define WINVER 0x0502
++  #elif WINVER < 0x0502
+     #undef WINVER
+-    #define WINVER 0x0600
++    #define WINVER 0x0502
+   #endif
+ #endif
+--- a/filezilla/src/interface/filelistctrl.h
++++ b/filezilla/src/interface/filelistctrl.h
+@@ -1,6 +1,7 @@
+ #ifndef __FILELISTCTRL_H__
+ #define __FILELISTCTRL_H__
+ 
++#include <functional>
+ #include "listctrlex.h"
+ #include "systemimagelist.h"
+ #include "listingcomparison.h"
+--- a/filezilla/src/interface/settings/optionspage_connection_sftp.cpp
++++ b/filezilla/src/interface/settings/optionspage_connection_sftp.cpp
+@@ -215,7 +215,7 @@
+ 	enum ReplyCode code = GetReply(reply);
+ 	if (code == failure)
+ 		return false;
+-	if (code == error || (reply != _T("0") && reply != _T("1")))
++	if (code == error || (reply != _T("ok") && reply != _T("convertible")))
+ 	{
+ 		if (!silent)
+ 		{
+@@ -226,7 +226,7 @@
+ 	}
+ 
+ 	bool needs_conversion;
+-	if (reply == _T("1"))
++	if (reply == _T("convertible"))
+ 	{
+ 		if (silent)
+ 			return false;
+@@ -289,7 +289,7 @@
+ 				return false;
+ 		}
+ 
+-		if (!Send(_T("load")))
++		if (!Send(_T("fingerprint")))
+ 			return false;
+ 		code = GetReply(reply);
+ 		if (code == failure)
+@@ -329,7 +329,7 @@
+ 	}
+ 	else
+ 	{
+-		if (!Send(_T("load")))
++		if (!Send(_T("fingerprint")))
+ 			return false;
+ 		code = GetReply(reply);
+ 		if (code != success)
+@@ -341,7 +341,7 @@
+ 	if (code != success)
+ 		return false;
+ 
+-	Send(_T("data"));
++	Send(_T("fingerprint"));
+ 	code = GetReply(data);
+ 	if (code != success)
+ 		return false;
+--- a/filezilla/src/putty/windows/winnet.c
++++ b/filezilla/src/putty/windows/winnet.c
+@@ -1897,7 +1897,7 @@
+              p_inet_ntoa(((struct sockaddr_in *)&addr)->sin_addr),
+              (int)p_ntohs(((struct sockaddr_in *)&addr)->sin_port));
+ #ifndef NO_IPV6
+-    } else if (((struct sockaddr *)&addr)->sa_family == AF_INET6) {
++    } else if (((struct sockaddr *)&addr)->sa_family == AF_INET6 && p_inet_ntop) {
+         return dupprintf
+             ("[%s]:%d",
+              p_inet_ntop(AF_INET6, &((struct sockaddr_in6 *)&addr)->sin6_addr,
+--- a/wxWidgets-3.0.5/src/msw/treectrl.cpp
++++ b/wxWidgets-3.0.5/src/msw/treectrl.cpp
+@@ -3419,6 +3419,8 @@
+                 if ( HasFlag(wxTR_MULTIPLE) )
+                 {
+                     // get info about the item about to be changed
++                    // (in no header for Windows XP)
++                    struct NMTVITEMCHANGE { NMHDR hdr; UINT uChanged; HTREEITEM hItem; UINT uStateNew; UINT uStateOld; LPARAM lParam; };
+                     NMTVITEMCHANGE* info = (NMTVITEMCHANGE*)lParam;
+                     if (TreeItemUnlocker::IsLocked(info->hItem))
+                     {
+--- a/filezilla/src/interface/toolbar.cpp
++++ b/filezilla/src/interface/toolbar.cpp
+@@ -188,7 +188,7 @@
+ 	if (!pOldTool)
+ 		return;
+ 
+-	wxToolBarToolBase* pTool = new wxToolBarToolBase(0, id,
++	wxToolBarToolBase* pTool = CreateTool(id,
+ 		pOldTool->GetLabel(), pOldTool->GetNormalBitmap(), pOldTool->GetDisabledBitmap(),
+ 		wxITEM_DROPDOWN, NULL, pOldTool->GetShortHelp(), pOldTool->GetLongHelp());
+ 
+--- a/filezilla/src/engine/tlssocket.cpp
++++ b/filezilla/src/engine/tlssocket.cpp
+@@ -931,8 +931,8 @@
+ 		return false;
+ 	}
+ 
+-	wxDateTime expirationTime = gnutls_x509_crt_get_expiration_time(cert);
+-	wxDateTime activationTime = gnutls_x509_crt_get_activation_time(cert);
++	wxDateTime expirationTime = GNUTLS_TIME(gnutls_x509_crt_get_expiration_time(cert));
++	wxDateTime activationTime = GNUTLS_TIME(gnutls_x509_crt_get_activation_time(cert));
+ 
+ 	// Get the serial number of the certificate
+ 	unsigned char buffer[40];

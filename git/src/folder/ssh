@@ -1,0 +1,16 @@
+#!/bin/sh
+# ssh: the options of OpenSSH that are used most, for plink of PuTTY (its keys: .ppk, by puttygen.exe; its agent: pageant.exe)
+n=$# port= ; set -- "$@" --pixp-end
+while [ "$1" != --pixp-end ]; do
+    case $1 in
+        -p) set -- "$@" -P "$2"; shift 2 ;;
+        -p*) set -- "$@" -P "${1#-p}"; shift ;;
+        -o) shift 2 ;;
+        -o*) shift ;;
+        -q) shift ;;
+        -i|-hostkey|-l|-L|-R|-D|-m) set -- "$@" "$1" "$2"; shift 2 ;;
+        *) set -- "$@" "$1"; shift ;;
+    esac
+done
+shift
+exec plink -ssh "$@"

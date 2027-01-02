@@ -1,0 +1,12 @@
+diff -ru --no-dereference a/FRHED/hexwnd.cpp b/FRHED/hexwnd.cpp
+--- a/FRHED/hexwnd.cpp	2021-06-30 02:42:26.000000000 -0400
++++ b/FRHED/hexwnd.cpp	2027-01-02 04:34:57.833737426 -0500
+@@ -6155,7 +6155,7 @@
+ 		"}\n" // \colortbl
+ 
+ 		//This is new for RTF 1.7, but it should be ignored by older readers so who cares (older than M$ Word XP = Word 2002??)
+-		"{\\*\\generator frhed v"_CRT_STRINGIZE(FRHED_VERSION_3)";}\n"
++		"{\\*\\generator frhed v" GEN_VER_VERSION_STRING ";}\n"
+ 
+ 		//Metadata here too?
+ 		"{\\info\n"

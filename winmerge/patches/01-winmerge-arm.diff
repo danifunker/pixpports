@@ -1,0 +1,58 @@
+--- a/Src/MainFrm.cpp
++++ b/Src/MainFrm.cpp
+@@ -198,25 +198,8 @@
+ /**
+  * @brief Create scaled bitmap from RGBQUADs.
+  */
+-static HBITMAP CreateBitmap(int cxHave, int cxWant, int cyHave, int cyWant, RGBQUAD *src)
+-{
+-	HBITMAP hBitmap = NULL;
+-	Gdiplus::Bitmap bitmapSrc(cxHave, cyHave, cxHave * 4,
+-		PixelFormat32bppPARGB, reinterpret_cast<BYTE *>(src));
+-	if ((cxHave != cxWant) || (cyHave != cyWant))
+-	{
+-		Gdiplus::Bitmap bitmapDst(cxWant, cyWant, PixelFormat32bppPARGB);
+-		Gdiplus::Graphics dcDst(&bitmapDst);
+-		dcDst.SetInterpolationMode(Gdiplus::InterpolationModeHighQualityBicubic);
+-		dcDst.DrawImage(&bitmapSrc, 0, 0, cxWant, cyWant);
+-		bitmapDst.GetHBITMAP(Gdiplus::Color::Transparent, &hBitmap);
+-	}
+-	else
+-	{
+-		bitmapSrc.GetHBITMAP(Gdiplus::Color::Transparent, &hBitmap);
+-	}
+-	return hBitmap;
+-}
++HBITMAP PixpScaledBitmap(int, int, int, int, const RGBQUAD *); // (../../src/compat.cpp)
++#define CreateBitmap PixpScaledBitmap
+ 
+ /**
+  * @brief Load toolbar image list.
+@@ -298,8 +281,6 @@
+ 
+ 	InitOptions();
+ 
+-	Gdiplus::GdiplusStartupInput gdiplusStartupInput;
+-	Gdiplus::GdiplusStartup(&m_gdiplusToken, &gdiplusStartupInput, NULL);
+ 
+ 	if (HDC hMemDC = ::CreateCompatibleDC(NULL))
+ 	{
+@@ -390,7 +371,6 @@
+ 
+ 	CDirView::ReleaseSharedResources();
+ 
+-	Gdiplus::GdiplusShutdown(m_gdiplusToken);
+ 
+ 	theApp.m_pMainWnd = NULL;
+ }
+--- a/Src/EASTL/include/EABase/config/eaplatform.h
++++ b/Src/EASTL/include/EABase/config/eaplatform.h
+@@ -413,7 +413,7 @@
+         #define EA_PROCESSOR_IA64
+         #define EA_SYSTEM_LITTLE_ENDIAN
+         #define EA_PLATFORM_DESCRIPTION "Windows on IA-64"
+-    #elif defined(_M_ARM)
++    #elif defined(_M_ARM) || defined(_M_ARM64)
+         #define EA_PROCESSOR_ARM
+         #define EA_SYSTEM_LITTLE_ENDIAN
+         #define EA_PLATFORM_DESCRIPTION "Windows CE on ARM"

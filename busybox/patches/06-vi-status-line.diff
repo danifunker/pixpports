@@ -1,0 +1,13 @@
+--- a/editors/vi.c
++++ b/editors/vi.c
+@@ -1366,8 +1366,8 @@
+ 		percent = 100;
+ 	}
+ 
+-	trunc_at = columns < STATUS_BUFFER_LEN-1 ?
+-		columns : STATUS_BUFFER_LEN-1;
++	trunc_at = columns-1 < STATUS_BUFFER_LEN-1 ?	/* (a full last line would scroll the console) */
++		columns-1 : STATUS_BUFFER_LEN-1;
+ 
+ 	ret = snprintf(status_buffer, trunc_at+1,
+ #if ENABLE_FEATURE_VI_READONLY

@@ -24,6 +24,8 @@ It needs what [`../curl`](../curl/README.PIXP.md) needs. The source is fetched o
 | `patches/02-bc-64-bit-enum.diff` | `bc` kept 64 bits in an enumeration, which has 32 here: it refused `1;2` |
 | `patches/03-printf-long-long.diff` | msvcrt.dll of XP does not know `%llu`: `wc` and `stat` printed nonsense |
 | `patches/04-pipe-not-overlapped.diff` | the pipe to the TLS helper is read as an ordinary one, so it is opened as one |
+| `patches/05-less-one-screen.diff` | `less -F`, which Git uses, showed nothing when the text fitted on one screen |
+| `patches/06-vi-status-line.diff` | a file with a long path pushed the first line out of `vi`'s window |
 | `-Os` in place of `-Oz` | with `-Oz` clang 18 makes wrong stack frames for 32-bit ARM Windows |
 | `src/mingwex.c`, `getopt.c` and headers | what MinGW's library has and XP's has not: files are binary, wildcards are expanded, a few functions |
 | `../common/xp/setjmp.h` | on ARM64 a jump back over several functions ended the program |
@@ -34,4 +36,4 @@ It needs what [`../curl`](../curl/README.PIXP.md) needs. The source is fetched o
 ## Runs
 
 In QEMU on both ports (2027-01-01), not on a real board: `test/check.sh`, 30 checks (arithmetic, functions, pipes, background jobs, `sed`, `awk`,
-`tar`, `gzip`, `bzip2`, `unzip`, `find`, `bc`, hashes, https). Not tried: `vi` and line editing at length.
+`tar`, `gzip`, `bzip2`, `unzip`, `find`, `bc`, hashes, https). `vi` and `less` by hand, in Git Bash (2027-01-02).

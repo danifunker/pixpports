@@ -45,6 +45,26 @@ vlc)
     one ffmpeg "FFmpeg 4.4.5, as built here: LGPL 2.1 or later" "$R"/vlc/out/ffsrc/ffmpeg-4.4.5/COPYING.LGPLv2.1; one libdvbpsi "libdvbpsi 1.3.3: LGPL 2.1 or later" $V/libdvbpsi-1.3.3/COPYING
     one freetype "FreeType 2.13.1: FreeType licence or GPL 2; here GPL 2" $V/freetype-2.13.1/docs/GPLv2.TXT; one zlib "zlib 1.3.1: zlib licence" "$(echo $C/zlib-*/LICENSE)"
     say "" "VLC and its cone are trade marks of VideoLAN. This is an unofficial build." ;;
+sqlite)
+    { echo "SQLite is in the public domain: https://www.sqlite.org/copyright.html"; echo; sed -n '1,/^\*\//p' "$R"/sqlite/out/$PORT/SQLite/sqlite3ext.h; } > "$L/.t"
+    one sqlite "SQLite 3.55.0: public domain" "$L/.t"; rm "$L/.t"; one zlib "zlib 1.3.1: zlib licence" "$(echo $C/zlib-*/LICENSE)" ;;
+windirstat) one windirstat "WinDirStat 1.1.2: GPL 2" "$R"/windirstat/out/src/windirstat/res/license.txt ;;
+winmerge)
+    W="$R"/winmerge/out/src; one winmerge "WinMerge 2011: GPL 2 or later" $W/LICENSE; one pcre "PCRE: BSD" $W/Externals/pcre/LICENCE
+    one editorconfig "EditorConfig C core: BSD" $W/Externals/editorconfig-core-c/LICENSE ;;
+frhed) one frhed "frhed 1.0.25: GPL 2 or later" "$R"/frhed/out/src/LICENSE ;;
+prochacker)
+    P="$R"/prochacker/out/src; one prochacker "Process Hacker 2.39: GPL 3 or later, with an exception" $P/LICENSE.txt; one parts "its parts by others (PCRE2, Mini-XML, SHA and MD5)" $P/COPYRIGHT.txt ;;
+git)
+    G="$R"/git/out; one git "Git 2.98.0: GPL 2" $G/$PORT/src/git-2.98.0/COPYING; one busybox "BusyBox (sh.exe, bash.exe, busybox.exe): GPL 2" "$R"/busybox/out/$PORT/busybox/LICENSE.txt
+    one putty "plink, pscp, Pageant and PuTTYgen, of PuTTY 0.83: MIT" $G/putty/LICENCE; one curl "curl 8.24.0: curl licence (MIT style)" "$(echo $C/curl-*/COPYING)"; net; one nghttp2 "nghttp2 1.72.0: MIT" "$(echo $C/nghttp2-*/COPYING)"
+    say "" "curl-ca-bundle.crt is Mozilla's list of certificate authorities, from curl.se/ca: Mozilla Public License 2.0," "https://www.mozilla.org/MPL/2.0/" ;;
+pixmon) one pixmon "PixMon 1.0: MIT, with the notice of openprocmon" "$R"/pixmon/LICENSE.txt ;;
+filezilla)
+    F="$R"/filezilla/out/src; one filezilla "FileZilla 3.9.0.5: GPL 2 or later" $F/filezilla/COPYING; one putty "fzsftp and fzputtygen, of FileZilla 3.39.0, from PuTTY: MIT" $F/filezilla/src/putty/COPYING
+    one wxwidgets "wxWidgets 3.0.5: wxWindows licence" $F/wxWidgets-3.0.5/docs/licence.txt; one lgpl-2.1 "GnuTLS 3.8.9, and libidn 1.42: LGPL 2.1 or later" $F/gnutls-3.8.9/COPYING.LESSERv2
+    one lgpl-3.0 "GMP 6.3.0 and Nettle 3.10.1: LGPL 3 or later" $F/gmp-6.3.0/COPYING.LESSERv3
+    one zlib "zlib: zlib licence; libpng and Expat have like ones, in the source" "$(echo $C/zlib-*/LICENSE)"; say "" "SQLite is in the public domain. TinyXML: zlib licence." ;;
 busybox) one busybox "BusyBox, busybox-w32: GPL 2" "$(echo "$R"/busybox/out/$PORT/src/*/LICENSE)" ;;
 legcon)
     one legcon "legcon: GNU Affero GPL 3" "$R"/common/agpl-3.0.txt

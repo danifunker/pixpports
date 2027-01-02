@@ -29,8 +29,16 @@ Windows XP tree.
 | `aura/` | Aura 0.10.0: a web browser with its own engine, with an installer. See [`aura/README.PIXP.md`](aura/README.PIXP.md). | MIT | runs in the emulator on both ports |
 | `python/` | Python 3.9.25 with OpenSSL 3.5, SQLite and pip, with an installer. See [`python/README.PIXP.md`](python/README.PIXP.md). | PSF licence | runs in the emulator on both ports |
 | `vlc/` | VLC 3.0.22, with a window of its own in place of the Qt one, and an installer. See [`vlc/README.PIXP.md`](vlc/README.PIXP.md). | GPL 2 or later | runs in the emulator on both ports |
+| `sqlite/` | SQLite 3.55.0: the shell `sqlite3`, `sqldiff` and the library, with an installer. See [`sqlite/README.PIXP.md`](sqlite/README.PIXP.md). | public domain | runs in the emulator on both ports |
+| `windirstat/` | WinDirStat 1.1.2: shows what fills a disk, with an installer. See [`windirstat/README.PIXP.md`](windirstat/README.PIXP.md). | GPL 2 | runs in the emulator on both ports |
+| `winmerge/` | WinMerge 2011: compares and merges files and folders, with an installer. See [`winmerge/README.PIXP.md`](winmerge/README.PIXP.md). | GPL 2 or later | runs in the emulator on both ports |
+| `frhed/` | frhed 1.0.25: a hex editor, with an installer. See [`frhed/README.PIXP.md`](frhed/README.PIXP.md). | GPL 2 or later | runs in the emulator on both ports |
+| `prochacker/` | Process Hacker 2.39: processes, services and connections, with an installer. See [`prochacker/README.PIXP.md`](prochacker/README.PIXP.md). | GPL 3 or later | runs in the emulator on both ports |
+| `filezilla/` | FileZilla 3.9.0.5, the last one for Windows XP, with the encryption of newer ones (TLS 1.3, ed25519), with an installer. See [`filezilla/README.PIXP.md`](filezilla/README.PIXP.md). | GPL 2 or later | runs in the emulator on both ports |
+| `git/` | Git 2.98.0 with the shell of BusyBox and PuTTY's SSH, as a "Git Bash", with an installer. See [`git/README.PIXP.md`](git/README.PIXP.md). | GPL 2 | runs in the emulator on both ports |
+| `pixmon/` | PixMon 1.0, written here: shows what programs do with the registry and files, with an installer. See [`pixmon/README.PIXP.md`](pixmon/README.PIXP.md). | MIT | runs in the emulator on both ports |
 | `common/` | What these from `curl/` on share: the build with clang, functions XP has not got, their tests, the licences of every download (`licenses.sh`) and the packages of a release (`package.sh`). | | |
-| `nsis/` | NSIS 3.12 making installers for both ports: those of Notepad++, DOSBox, MuPDF, legcon, Aura, Python and VLC. See [`nsis/README.PIXP.md`](nsis/README.PIXP.md). | zlib, CPL | the installers run in the emulator on both ports |
+| `nsis/` | NSIS 3.12 making installers for both ports: those of every program above with a window, and of SQLite and Git. See [`nsis/README.PIXP.md`](nsis/README.PIXP.md). | zlib, CPL | the installers run in the emulator on both ports |
 | `wincdemu/` | WinCDEmu 4.1, the virtual CD/DVD drive: the patches and build scripts of its port (the sources stay in sysprogs' repositories). Built by PiXPSP1's `apps/wincdemu.sh`, not by `build.sh`. See [`wincdemu/README.md`](wincdemu/README.md). | LGPL | builds for both ports; installs on ARM64 in the emulator |
 
 ## Downloads

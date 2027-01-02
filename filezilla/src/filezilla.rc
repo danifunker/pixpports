@@ -1,0 +1,7 @@
+/* as interface/resources/filezilla.rc, with a manifest of our own: that of FileZilla declares the prefix asmv3 at its top and again
+   at asmv3:application, which Windows XP refuses, and reading it damages the memory of csrss.exe: the system may stop (c000021a) */
+#include <winuser.rh>
+1 24 "filezilla.manifest"
+appicon ICON "FileZilla.ico"
+#include <wx/msw/wx.rc>
+#include "version.rc"

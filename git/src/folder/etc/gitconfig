@@ -1,0 +1,15 @@
+[core]
+	symlinks = false
+	autocrlf = true
+	fscache = true
+	editor = busybox vi
+	pager = less -R
+[http]
+	sslCAInfo = %(prefix)/etc/curl-ca-bundle.crt
+[init]
+	defaultBranch = main
+[color]
+	ui = auto
+[help]
+	format = web
+	htmlPath = https://git-scm.com/docs

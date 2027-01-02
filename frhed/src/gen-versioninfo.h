@@ -1,0 +1,3 @@
+/* what GIT-VS-VERSION-GEN.bat makes, from its DEFAULT_VERSION */
+#define GEN_VER_DIGITAL_VERSION 1,0,25,0
+#define GEN_VER_VERSION_STRING "1.0.25"

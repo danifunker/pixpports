@@ -1,0 +1,319 @@
+--- a/common/commonhelpers.cpp
++++ b/common/commonhelpers.cpp
+@@ -158,7 +158,7 @@
+ 
+ 	if (dw == 0)
+ 	{
+-		TRACE("GetFullPathName(%s) failed: GetLastError returns %u\r\n", relativePath, GetLastError());
++		TRACE(_T("GetFullPathName(%s) failed: GetLastError returns %u\r\n"), relativePath, GetLastError());
+ 		return relativePath;
+ 	}
+ 
+--- a/common/mdexceptions.h
++++ b/common/mdexceptions.h
+@@ -99,7 +99,12 @@
+ inline void __MdFormatStringExceptionV(CString& rsText, LPCTSTR pszFormat, va_list vlist)
+ {
+ 	CString sFormat(pszFormat); // may be a MAKEINTRESOURCE
+-	rsText.FormatMessageV(sFormat, &vlist);
++	LPTSTR p= NULL;
++	if (FormatMessage(FORMAT_MESSAGE_FROM_STRING | FORMAT_MESSAGE_ALLOCATE_BUFFER, sFormat, 0, 0, (LPTSTR)&p, 0, &vlist) != 0 && p != NULL)
++	{
++		rsText= p;
++		LocalFree(p);
++	}
+ }
+ 
+ inline void AFX_CDECL MdThrowStringExceptionF(LPCTSTR pszFormat, ...)
+--- a/common/platform.cpp
++++ b/common/platform.cpp
+@@ -36,7 +36,7 @@
+ 
+ 	if (!GetVersionEx(&osvi))
+ 	{
+-		TRACE("GetVersionEx() failed.\r\n");
++		TRACE(_T("GetVersionEx() failed.\r\n"));
+ 		return false;
+ 	}
+ 
+--- a/windirstat/aboutdlg.cpp
++++ b/windirstat/aboutdlg.cpp
+@@ -65,9 +65,10 @@
+ 			hresource= LoadResource(dll, hrsrc);
+ 			const BYTE *pData= (const BYTE *)LockResource(hresource);
+ 
+-			CComBSTR bstr(dwSize, (LPCSTR)pData);
+-
+-			s= bstr;
++			int n= MultiByteToWideChar(CP_ACP, 0, (LPCSTR)pData, dwSize, NULL, 0);
++			LPWSTR buf= s.GetBuffer(n + 1);
++			MultiByteToWideChar(CP_ACP, 0, (LPCSTR)pData, dwSize, buf, n);
++			s.ReleaseBuffer(n);
+ 		}
+ 		catch (CException *pe)
+ 		{
+@@ -122,7 +123,7 @@
+ 
+ 	rc.top= rcItem.bottom;
+ 
+-	VERIFY(m_text.CreateEx(0, WS_CHILD|WS_VISIBLE|WS_BORDER | ES_CENTER|ES_MULTILINE|ES_READONLY, rc, this, RE_CONTROL));
++	VERIFY(m_text.CWnd::CreateEx(0, RICHEDIT_CLASSW, NULL, WS_CHILD|WS_VISIBLE|WS_BORDER | ES_CENTER|ES_MULTILINE|ES_READONLY, rc, this, RE_CONTROL));
+ 	SetPageText(TAB_ABOUT);
+ }
+ 
+@@ -168,9 +169,9 @@
+ 
+ 	m_text.DestroyWindow();
+ 
+-	m_text.CreateEx(exstyle, style, rc, this, RE_CONTROL);
++	m_text.CWnd::CreateEx(exstyle, RICHEDIT_CLASSW, NULL, style, rc, this, RE_CONTROL);
+ 
+-	m_text.SetAutoURLDetect();
++	m_text.SendMessage(EM_AUTOURLDETECT, TRUE);
+ 	m_text.SetEventMask(ENM_LINK | ENM_KEYEVENTS);
+ 	m_text.SetFont(GetFont());
+ 
+@@ -193,7 +194,11 @@
+ 	if (el->msg == WM_LBUTTONDOWN)
+ 	{
+ 		CString link;
+-		m_text.GetTextRange(el->chrg.cpMin, el->chrg.cpMax, link);
++		TEXTRANGEW tr;
++		tr.chrg= el->chrg;
++		tr.lpstrText= link.GetBuffer(el->chrg.cpMax - el->chrg.cpMin + 1);
++		m_text.SendMessage(EM_GETTEXTRANGE, 0, (LPARAM)&tr);
++		link.ReleaseBuffer();
+ 
+ 		ShellExecute(*this, NULL, link, NULL, _T(""), SW_SHOWNORMAL);
+ 	}
+--- a/windirstat/dirstatdoc.cpp
++++ b/windirstat/dirstatdoc.cpp
+@@ -913,7 +913,7 @@
+ 
+ 	BOOL b= CreateProcess(
+ 		app, 
+-		cmdline.GetBuffer(), 
++		cmdline.GetBuffer(0), 
+ 		NULL, 
+ 		NULL, 
+ 		false, 
+--- a/windirstat/dirstatview.cpp
++++ b/windirstat/dirstatview.cpp
+@@ -100,7 +100,7 @@
+ 	tp.rcExclude.top += overlap;
+ 	tp.rcExclude.bottom -= overlap;
+ 
+-	sub->TrackPopupMenuEx(TPM_LEFTALIGN | TPM_LEFTBUTTON, pt.x, pt.y, AfxGetMainWnd(), &tp);
++	::TrackPopupMenuEx(sub->m_hMenu, TPM_LEFTALIGN | TPM_LEFTBUTTON, pt.x, pt.y, AfxGetMainWnd()->m_hWnd, &tp);
+ }
+ 
+ void CMyTreeListControl::OnItemDoubleClick(int i)
+@@ -187,7 +187,7 @@
+ 		if (item->GetType() == IT_MYCOMPUTER)
+ 			continue;
+ 
+-		report.AppendFormat(_T("%s %s\r\n"), PadWidthBlanks(FormatLongLongHuman(item->GetSize()), 11), item->GetReportPath());
++		report+= PadWidthBlanks(FormatLongLongHuman(item->GetSize()), 11) + _T(" ") + item->GetReportPath() + _T("\r\n");
+ 	}
+ 
+ 	report+= _T("\r\n\r\n");
+--- a/windirstat/globalhelpers.cpp
++++ b/windirstat/globalhelpers.cpp
+@@ -217,12 +217,12 @@
+ 		return _T("?????");
+ 
+ 	CString attributes;
+-	attributes.Append((attr & FILE_ATTRIBUTE_READONLY  ) ? _T("R") : _T(""));
+-	attributes.Append((attr & FILE_ATTRIBUTE_HIDDEN    ) ? _T("H") : _T(""));
+-	attributes.Append((attr & FILE_ATTRIBUTE_SYSTEM    ) ? _T("S") : _T(""));
+-	attributes.Append((attr & FILE_ATTRIBUTE_ARCHIVE   ) ? _T("A") : _T(""));
+-	attributes.Append((attr & FILE_ATTRIBUTE_COMPRESSED) ? _T("C") : _T(""));
+-	attributes.Append((attr & FILE_ATTRIBUTE_ENCRYPTED ) ? _T("E") : _T(""));
++	attributes+= (attr & FILE_ATTRIBUTE_READONLY  ) ? _T("R") : _T("");
++	attributes+= (attr & FILE_ATTRIBUTE_HIDDEN    ) ? _T("H") : _T("");
++	attributes+= (attr & FILE_ATTRIBUTE_SYSTEM    ) ? _T("S") : _T("");
++	attributes+= (attr & FILE_ATTRIBUTE_ARCHIVE   ) ? _T("A") : _T("");
++	attributes+= (attr & FILE_ATTRIBUTE_COMPRESSED) ? _T("C") : _T("");
++	attributes+= (attr & FILE_ATTRIBUTE_ENCRYPTED ) ? _T("E") : _T("");
+ 
+ 	return attributes;
+ }
+--- a/windirstat/graphview.cpp
++++ b/windirstat/graphview.cpp
+@@ -494,7 +494,7 @@
+ 	CView::OnDestroy();
+ }
+ 
+-void CGraphView::OnTimer(UINT /*nIDEvent*/)
++void CGraphView::OnTimer(UINT_PTR /*nIDEvent*/)
+ {
+ 	CPoint point;
+ 	GetCursorPos(&point);
+--- a/windirstat/graphview.h
++++ b/windirstat/graphview.h
+@@ -88,7 +88,7 @@
+ 	afx_msg void OnContextMenu(CWnd *pWnd, CPoint point);
+ 	afx_msg void OnMouseMove(UINT nFlags, CPoint point);
+ 	afx_msg void OnDestroy();
+-	afx_msg void OnTimer(UINT nIDEvent);
++	afx_msg void OnTimer(UINT_PTR nIDEvent);
+ 
+ public:
+ 	#ifdef _DEBUG
+--- a/windirstat/options.cpp
++++ b/windirstat/options.cpp
+@@ -815,7 +815,7 @@
+ CString COptions::GetReportDefaultSuffix()
+ {
+ 	CString suffix= LoadString(IDS_DISKUSAGEREPORTGENERATEDBYWINDIRSTAT);
+-	suffix.AppendFormat(_T("http://%s/\r\n"), GetWinDirStatHomepage());
++	suffix+= _T("http://") + GetWinDirStatHomepage() + _T("/\r\n");
+ 	return suffix;
+ }
+ 
+--- a/windirstat/res/windirstat.manifest
++++ b/windirstat/res/windirstat.manifest
+@@ -2,7 +2,7 @@
+ <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0"> 
+ <assemblyIdentity 
+     version="1.0.0.0" 
+-    processorArchitecture="X86" 
++    processorArchitecture="*" 
+     name="Microsoft.Windows.windirstat"
+     type="win32" 
+ /> 
+@@ -13,7 +13,7 @@
+             type="win32" 
+             name="Microsoft.Windows.Common-Controls" 
+             version="6.0.0.0" 
+-            processorArchitecture="X86" 
++            processorArchitecture="*" 
+             publicKeyToken="6595b64144ccf1df" 
+             language="*" 
+         /> 
+--- a/windirstat/SelectDrivesDlg.cpp
++++ b/windirstat/SelectDrivesDlg.cpp
+@@ -514,7 +514,7 @@
+ 
+ 	if (WMU_THREADFINISHED == 0)
+ 	{
+-		TRACE("RegisterMessage() failed. Using WM_USER + 123\r\n");
++		TRACE(_T("RegisterMessage() failed. Using WM_USER + 123\r\n"));
+ 		WMU_THREADFINISHED = WM_USER + 123;
+ 	}
+ 
+@@ -620,7 +620,7 @@
+ 	bi.lpszTitle= title;
+ 	// Set a callback function to pre-select a folder
+ 	bi.lpfn = BFFCALLBACK(BrowseCallbackProc);
+-	bi.lParam = LPARAM(sSelectedFolder.GetBuffer());
++	bi.lParam = LPARAM(sSelectedFolder.GetBuffer(0));
+ 	// Set the required flags
+ 	bi.ulFlags= BIF_RETURNONLYFSDIRS | BIF_EDITBOX | BIF_NEWDIALOGSTYLE | BIF_NONEWFOLDERBUTTON;
+ 	
+@@ -795,7 +795,7 @@
+ {
+ 	if (serial != _serial)
+ 	{
+-		TRACE("OnWmuThreadFinished: invalid serial (window handle recycled?)\r\n");
++		TRACE(_T("OnWmuThreadFinished: invalid serial (window handle recycled?)\r\n"));
+ 		return 0;
+ 	}
+ 
+@@ -818,7 +818,7 @@
+ 	int i= m_list.FindItem(&fi);
+ 	if (i == -1)
+ 	{
+-		TRACE("OnWmuThreadFinished: item not found!\r\n");
++		TRACE(_T("OnWmuThreadFinished: item not found!\r\n"));
+ 		return 0;
+ 	}
+ 
+--- a/windirstat/TreeListControl.cpp
++++ b/windirstat/TreeListControl.cpp
+@@ -343,7 +343,7 @@
+ 	InitializeNodeBitmaps();
+ 
+ 	dwStyle|= LVS_OWNERDRAWFIXED | LVS_SINGLESEL;
+-	VERIFY(COwnerDrawnListControl::CreateEx(dwExStyle, dwStyle, rect, pParentWnd, nID));
++	VERIFY(COwnerDrawnListControl::CreateEx(dwExStyle, WC_LISTVIEW, NULL, dwStyle | WS_CHILD, rect, pParentWnd, nID));
+ 	return true;
+ }
+ 
+--- a/windirstat/treemap.h
++++ b/windirstat/treemap.h
+@@ -140,7 +140,7 @@
+ 		void SetLightSourceYPercent(int n)	{ lightSourceY = n / 100.0; }
+ 		void SetLightSourcePoint(CPoint pt) { SetLightSourceXPercent(pt.x); SetLightSourceYPercent(pt.y); }
+ 
+-		int RoundDouble(double d) { return signum(d) * (int)(abs(d) + 0.5); }
++		int RoundDouble(double d) { return signum(d) * (int)(fabs(d) + 0.5); }
+ 	};
+ 
+ public:
+--- a/windirstat/typeview.cpp
++++ b/windirstat/typeview.cpp
+@@ -407,7 +407,7 @@
+ 		return -1;
+ 
+ 	RECT rect= { 0, 0, 0, 0 };
+-	VERIFY(m_extensionListControl.CreateEx(0, LVS_SINGLESEL | LVS_OWNERDRAWFIXED | LVS_SHOWSELALWAYS | WS_CHILD|WS_VISIBLE|LVS_REPORT, rect, this, _nIdExtensionListControl));
++	VERIFY(m_extensionListControl.CreateEx(0, WC_LISTVIEW, NULL, LVS_SINGLESEL | LVS_OWNERDRAWFIXED | LVS_SHOWSELALWAYS | WS_CHILD|WS_VISIBLE|LVS_REPORT, rect, this, _nIdExtensionListControl));
+ 	m_extensionListControl.SetExtendedStyle(m_extensionListControl.GetExtendedStyle() | LVS_EX_HEADERDRAGDROP);
+ 
+ 	m_extensionListControl.ShowGrid(GetOptions()->IsListGrid());
+--- a/windirstat/windirstat.cpp
++++ b/windirstat/windirstat.cpp
+@@ -330,13 +330,17 @@
+ COLORREF CDirstatApp::GetAlternativeColor(COLORREF clrDefault, LPCTSTR which)
+ {
+ 	const LPCTSTR explorerKey = _T("Software\\Microsoft\\Windows\\CurrentVersion\\Explorer");
+-	COLORREF x; DWORD cbValue = sizeof(x); CRegKey key;
++	COLORREF x; DWORD cbValue = sizeof(x), type= 0; HKEY key= NULL; LONG r= ERROR_FILE_NOT_FOUND;
+ 
+ 	// Open the explorer key
+-	key.Open(HKEY_CURRENT_USER, explorerKey, KEY_READ);
++	if (ERROR_SUCCESS == RegOpenKeyEx(HKEY_CURRENT_USER, explorerKey, 0, KEY_READ, &key))
++	{
++		r= RegQueryValueEx(key, which, NULL, &type, (LPBYTE)&x, &cbValue);
++		RegCloseKey(key);
++	}
+ 
+ 	// Try to read the REG_BINARY value
+-	if (ERROR_SUCCESS == key.QueryBinaryValue(which, &x, &cbValue))
++	if (ERROR_SUCCESS == r && type == REG_BINARY)
+ 	{
+ 		// Return the read value upon success
+ 		return x;
+@@ -416,8 +420,7 @@
+ 	VERIFY(AfxOleInit());			// For SHBrowseForFolder()
+ 	AfxEnableControlContainer();	// For our rich edit controls in the about dialog
+ 	VERIFY(AfxInitRichEdit());		// Rich edit control in out about box
+-	VERIFY(AfxInitRichEdit2());		// On NT, this helps.
+-	EnableHtmlHelp();
++	VERIFY(LoadLibrary(_T("riched20.dll")) != NULL);	// On NT, this helps.
+ 
+ 	SetRegistryKey(_T("Seifert"));
+ 	LoadStdProfileSettings(4);
+--- a/windirstat/xyslider.cpp
++++ b/windirstat/xyslider.cpp
+@@ -481,7 +481,7 @@
+ 	CStatic::OnLButtonUp(nFlags, point);
+ }
+ 
+-void CXySlider::OnTimer(UINT /*nIDEvent*/)
++void CXySlider::OnTimer(UINT_PTR /*nIDEvent*/)
+ {
+ 	CPoint point;
+ 	GetCursorPos(&point);
+--- a/windirstat/xyslider.h
++++ b/windirstat/xyslider.h
+@@ -97,7 +97,7 @@
+ 	afx_msg void OnLButtonDown(UINT nFlags, CPoint point);
+ 	afx_msg void OnLButtonDblClk(UINT nFlags, CPoint point);
+ 	afx_msg void OnLButtonUp(UINT nFlags, CPoint point);
+-	afx_msg void OnTimer(UINT nIDEvent);
++	afx_msg void OnTimer(UINT_PTR nIDEvent);
+ 	afx_msg LRESULT OnSetPos(WPARAM, LPARAM lparam);
+ 	afx_msg LRESULT OnGetPos(WPARAM, LPARAM lparam);
+ };

@@ -1,0 +1,41 @@
+--- a/miscutils/less.c
++++ b/miscutils/less.c
+@@ -965,8 +965,19 @@
+ 	 && G.eof_error_ok <= 0
+ 	) {
+ 		i = (option_mask32 & FLAG_F) ? 0 : cur_fline;
+-		if (max_fline - i <= max_displayed_line)
++		if (max_fline - i <= max_displayed_line) {
++#if ENABLE_PLATFORM_MINGW32
++			/* leaving the alternate screen takes the text away: show it on the other */
++			if (option_mask32 & FLAG_F) {
++				restore_tty();
++				for (i = 0; i <= max_fline && (i < max_fline || *flines[i]); i++)
++					printf("%s%s", flines[i], i < max_fline && LINENO(flines[i]) == LINENO(flines[i+1]) ? "" : "\n");
++				fflush_all();
++				exit_SUCCESS();
++			}
++#endif
+ 			less_exit();
++		}
+ 	}
+ 	status_print();
+ }
+@@ -1129,7 +1140,7 @@
+ 	unsigned i;
+ 
+ 	if (flines) {
+-		for (i = 0; i <= max_fline; i++)
++		for (i = 0; i <= max_fline && (i < max_fline || *flines[i]); i++)
+ 			free(MEMPTR(flines[i]));
+ 		free(flines);
+ 		flines = NULL;
+@@ -1677,7 +1688,7 @@
+ 			msg = "Error opening log file";
+ 			goto ret;
+ 		}
+-		for (i = 0; i <= max_fline; i++)
++		for (i = 0; i <= max_fline && (i < max_fline || *flines[i]); i++)
+ 			fprintf(fp, "%s\n", flines[i]);
+ 		fclose(fp);
+ 		msg = "Done";

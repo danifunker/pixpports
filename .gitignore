@@ -12,3 +12,11 @@ release/
 aura/out/
 python/out/
 vlc/out/
+sqlite/out/
+windirstat/out/
+winmerge/out/
+frhed/out/
+prochacker/out/
+filezilla/out/
+git/out/
+pixmon/out/

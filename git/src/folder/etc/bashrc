@@ -1,0 +1,11 @@
+# bashrc: each Git Bash begins with this (by ENV); your own goes into ~/.bashrc
+case $- in *i*)
+    here=${GITDIR//\\//}
+    [ -f "$here/etc/git-prompt.sh" ] && . "$here/etc/git-prompt.sh"
+    unset here
+    GIT_PS1_SHOWDIRTYSTATE=1
+    PS1='\n\[\033[32m\]\u@\h \[\033[33m\]\w\[\033[36m\]$(__git_ps1 " (%s)" 2> /dev/null)\[\033[0m\]\n$ '
+    alias ll='ls -l' ls='ls --color=auto'
+    [ -f ~/.bashrc ] && . ~/.bashrc
+    ;;
+esac
